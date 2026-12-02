@@ -5,7 +5,7 @@ chunlinjoseph@gmail.com | 0928-746-335
 
 ## Summary
 
-Software Engineer focused on frontend and full-stack product development, with experience building marketplace search, CMS-driven page platforms, experimentation workflows, real-time operational tools, developer automation, and validated AI application services. Strong in TypeScript, React, Next.js, SvelteKit, GraphQL, Firebase, Supabase, frontend architecture, and project-level Python/Pydantic backend development.
+Software Engineer focused on frontend and full-stack product development, with experience building marketplace search, CMS-driven page platforms, experimentation workflows, real-time operational tools, developer automation, and validated AI application services. Strong in TypeScript, React, Next.js, SvelteKit, GraphQL, Firebase, Supabase, frontend architecture, and project-level Python/Pydantic backend development. Personal projects add frontend product improvement and a gradual move into AI-related product features, including AI-assisted expense entry and a review assistant with semantic search as the retrieval part of RAG.
 
 At Houzz, delivered search and browse improvements, Prismic-powered landing and event pages, GraphQL schema/resolver work, A/B-tested product changes, and frontend integrations across Marketplace, Lead Nurture, and 3D teams. Comfortable working through ambiguous product requirements with PM, design, backend, platform, personalization, and data stakeholders. Also experienced in large production codebases, tracing issues across frontend flows, API integrations, feature switches, logs, and analytics tools.
 
@@ -106,19 +106,33 @@ Teams: Marketplace, Lead Nurture, 3D
 - Added backward-compatible SSE streaming across Python and Svelte/TypeScript, including incremental Unicode decoding, bounded buffering, deadlines, and stale-response isolation.
 - Added receipt-image entry with signed-URL uploads, a multimodal Gemini provider, per-line-item editable drafts, and batch persistence through a transactional idempotent SQL RPC under a versioned contract.
 - Built pending-write recovery for uncertain AI writes with an account-scoped pending list, status lookup, same-id retry, and explicit timeouts.
+- Extended AI-assisted expense entry with tool calling, including reuse of the last split, and an AI chat page with conversation resume and a 24-hour history panel, plus a CSS liquid-glass pill tab bar.
+- Improved AI-assisted text entry with month-day date parsing and unit-price splitting, with the backend computing the total (merged 2026-12-01).
 
-Reference note for tailoring: the standalone `AI Receipt Extraction Service` project above is now merged into this project (2026-10-30); for a short resume, present them as one Expense App project and keep the hardening details attributed to the receipt service. These additions are project implementation evidence. Historical verification and remaining hosted/model gaps are recorded in [project signals](github-project-signals.md#expense-app-semantic-entry-evidence-reviewed-2026-10-15). Do not turn fixture results into model-accuracy, latency, cost-saving, production-scale, or professional operations claims. Select the relevant bullets for each application; omit this internal note from exported resumes.
+Reference note for tailoring: the standalone `AI Receipt Extraction Service` project above is now merged into this project (2026-10-30); for a short resume, present them as one Expense App project and keep the hardening details attributed to the receipt service. These additions are project implementation evidence and show a gradual move into AI-related product work (AI-assisted entry, tool calling, AI chat, and receipt extraction). Historical verification and remaining hosted/model gaps are recorded in [project signals](github-project-signals.md#expense-app-semantic-entry-evidence-reviewed-2026-10-15). Production deploy of the November-December chat, UI, and text-entry work is unconfirmed. See [the December project review](github-project-signals.md#expense-app-ai-chat-ui-shell-and-text-entry-fixes-reviewed-2026-12-02). Do not turn fixture results into model-accuracy, latency, cost-saving, production-scale, or professional operations claims. Select the relevant bullets for each application; omit this internal note from exported resumes.
 
 ### English Learning App (Personal, Deployed Project)
 
 **Tech:** SvelteKit, Svelte 5, FastAPI, PostgreSQL, pgvector, Alembic, Vertex AI/Gemini, SSE, Cloud Run, Neon, GitHub Actions
 
 - Built a multilingual review product with owner-scoped APIs, controlled data migration, transactional/idempotent review writes, and staged release/rollback workflows.
-- Implemented owner-safe semantic retrieval, an at-most-3-step read-only tool assistant with SSE chat, and separate server-side structured card extraction.
+- Implemented owner-safe semantic search for the retrieval part of RAG, an at-most-3-step read-only tool assistant with SSE chat, and separate server-side structured card extraction.
+- Later work added a no-write card-proposal tool and an explicit confirmation flow, continuing a move into AI-related product features without building a finished RAG tutor.
 - Added consent checks before Vertex, embedding deletion on withdrawal, and fail-closed PostgreSQL RLS with transaction-scoped user identity; production API deployment and migration 0008 are operator-reported, confirmed by the maintainer on 2026-11-10.
 - Added a CI offline retrieval eval gate for SQL/index/distance regressions and structured assistant/extraction logs correlated by request ID.
+- Added an installable PWA that preserves login when network refresh fails, with a manual update prompt and a cache kill switch (merged 2026-11-18).
 
-Reference note for tailoring: these are personal-project implementation claims, not professional service ownership. See [project signals](github-project-signals.md#english-learning-epic-78-mainline-evidence-updated-2026-11-10) for dated merges, evaluation limits, the frozen retrieval iterate decision, consent/RLS gaps, and unverified production behavior. This is not a finished RAG tutor; routing is not wired in and alerts are not implemented. Select relevant bullets for each application; omit this internal note from exported resumes.
+Reference note for tailoring: these are personal-project implementation claims, not professional service ownership. See [project signals](github-project-signals.md#english-learning-epic-78-mainline-evidence-updated-2026-11-10) for dated merges, evaluation limits, the frozen retrieval iterate decision, consent/RLS gaps, and unverified production behavior. This is not a finished RAG tutor; routing is not wired in and alerts are not implemented. PWA v1 Pages deployment and manual checks are unconfirmed. Contextual example cards (#123) are planned only. See [the December project review](github-project-signals.md#english-learning-pwa-v1-and-later-updates-reviewed-2026-12-02). Select relevant bullets for each application; omit this internal note from exported resumes.
+
+### Travel Expense Splitting App (Personal Project)
+
+**Tech:** Next.js, React, TypeScript, Tailwind CSS
+
+- Improved expense-entry and settlement UX, including inline calculation, clearer split flows, and consistent display of settlement and suggested transfers.
+- Built a categorized personal todo UI with grouped lists, drag-and-drop reordering, and local-first client sync after editing stops.
+- Added expense detail and editing flows with client-side caching and conflict handling for concurrent changes.
+
+Reference note for tailoring: this is primarily frontend product-improvement evidence. A supporting API exists but should not be named on the resume and is not the main story. Production deploy of the November-December work is unconfirmed. See [the December project review](github-project-signals.md#travelsplit-todos-editable-expenses-and-settlement-reviewed-2026-12-02). Omit this internal note from exported resumes.
 
 ## Education
 
