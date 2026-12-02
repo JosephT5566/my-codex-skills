@@ -654,6 +654,45 @@ answer, not proof of capability.
   design-level assessed practice only, with no new professional evidence. Next
   practice: build the settlement endpoint in a side project with `FOR SHARE` or a
   composite FK and write the barrier-based concurrency test.
+- 2026-11-30, AI infrastructure: model routing, evals, and observability (quiz
+  Q26: expense-app receipt extraction, cheap versus strong model). Answered
+  2026-12-01. Hypothetical design exercise on routing receipt extraction
+  between a cheap model and a strong model. The user said he is not familiar
+  with this topic. Strengths: proposed a human-reviewed golden set of about
+  50 cases to start and about 200 for v1, then grow it from observed errors;
+  stratified by normal receipts, low-quality images, complex layouts, complex
+  amount math, multiple languages, multiple currencies, invalid input, and
+  unreadable receipts; metrics of field correctness, amount tolerance, and
+  schema validity with hard and soft gates; correctly said LLM self-reported
+  confidence is just another model output, not a calibrated probability;
+  proposed OpenCV or OCR-engine pre-routing plus post-validation routing;
+  traces with trace id, token usage, model version, and latency. Gaps: gates
+  were not numeric. Hard gates: amount-within-tolerance accuracy must be no
+  worse than the current model, schema pass rate >= 99%, and unreadable
+  receipts must not yield a forced amount. Soft gates: exact-match regression
+  of at most 1-2 percentage points. Score each hard receipt slice separately,
+  not only the average. Include cost as escalation rate times strong-model
+  price. Post-validation escalation rules: line items do not sum to the
+  total, tax mismatch, invalid or future date, missing required fields or
+  schema failure, and currency that does not match the merchant location.
+  Traces also need the routing decision and reason, prompt version,
+  validation result, cost, and a user-edited flag. Metrics to watch:
+  escalation rate, user edit rate (edited receipts feed the golden set),
+  schema or validation failure rate, cost per receipt, and p95 latency.
+  Alerts should use a relative threshold against the previous 7 days, for
+  example a 50% week-over-week rise. Privacy was not answered: log structured
+  metadata only, with no raw images, full OCR text, card numbers, names, or
+  addresses; store golden-set samples separately, masked, with retention
+  limits and access control. Follow-up reading: hamel.dev/blog/posts/evals/,
+  hamel.dev/blog/posts/field-guide/, eugeneyan.com/writing/llm-patterns/,
+  lmsys.org/blog/2024-07-01-routellm/,
+  opentelemetry.io/docs/specs/semconv/gen-ai/, and arxiv.org/abs/2305.05176.
+  Evidence: OCR receipt extraction in expense-app is real project experience.
+  Routing, eval, and observability design is conceptual. This is
+  design-level assessed practice only, with no new professional evidence.
+  Next practice: read the evals and routing sources above, then draft
+  numeric hard and soft gates plus privacy-safe trace fields for one
+  extraction path.
 
 ## One reusable proof-building exercise
 
