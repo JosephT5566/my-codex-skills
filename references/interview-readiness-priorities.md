@@ -693,6 +693,100 @@ answer, not proof of capability.
   Next practice: read the evals and routing sources above, then draft
   numeric hard and soft gates plus privacy-safe trace fields for one
   extraction path.
+- 2026-12-03, product-oriented system design (quiz Q29: notification delivery,
+  deduplication, and rate limiting for a multi-member trip-splitting app;
+  in-app plus Email; hypothetical ~200 expense writes/s peak, about 6 members
+  typical and 50 max; the current API handler sends email inline). The user
+  said he is not very familiar with advanced outbox architecture. Answers:
+  write the business data and the outbound event in the same database
+  transaction so the events are atomic; the frontend sends an idempotency key,
+  checked before execution; questions 3 (debounce and per-user Email caps) and
+  4 (retry, DLQ, and recovery) were left as 不確定. The first-draft data flow
+  still triggered a webhook and an Email worker from the request path after
+  commit. Strengths: correctly used a transactional outbox so the expense
+  write and "the notification will be sent" cannot succeed independently;
+  recognized that an API idempotency key from the frontend prevents duplicate
+  writes on retry. Gaps: do not trigger webhooks or workers inside the API
+  request. After commit, a relay (poll the outbox or CDC) publishes to a
+  queue, then per-channel consumers handle in-app notifications (WebSocket
+  plus unread count) and Email, so Email latency does not affect API p95.
+  Two-layer idempotency: the frontend key covers API retries; at-least-once
+  workers need a deliveries table with a unique (event_id, recipient, channel)
+  constraint, insert-before-send, and the same key passed to the Email
+  provider. Debounce: accumulate in a pending_digest table or Redis under
+  (trip_id, expense_id, recipient) and send one digest after a quiet period
+  (for example 2 minutes, or at most 5). In-app notifications can update the
+  same item in place. Per-user Email caps belong in the Email consumer, using
+  a token bucket or fixed window (for example 5 per hour); overflow goes into
+  the next digest, not dropped. Retries use exponential backoff with jitter,
+  honor Retry-After on 429, move to a DLQ after N attempts or a time cap (for
+  example 24 hours), and use a circuit breaker so consecutive timeouts pause
+  the provider while in-app delivery continues. Watch queue depth and oldest
+  age, Email success versus 429/5xx rates, and DLQ count; propagate a trace ID
+  from the API to send. On recovery, drain with a global rate limit, digest
+  stale backlog, and keep only in-app notices for very old events. Evidence:
+  the API-layer idempotency key in english-learning is real project evidence.
+  Outbox, relay, debounce, rate limiting, and DLQ remain design-only. This is
+  design-level assessed practice only, with no new professional evidence. Next
+  practice: sketch the deliveries unique key plus a debounce/digest path, and
+  name the three recovery metrics.
+- 2026-12-07, AI/LLM application engineering (quiz Q31: write-capable AI tools
+  in an expense-app-like assistant; tools create_expense, update_expense, and
+  delete_expense; failures included updating the wrong ledger's similarly
+  named expense, OCR text that said to delete all expenses in this ledger, and
+  a retry after a mid-stream disconnect creating a duplicate). Hypothetical
+  design exercise; chat and semantic entry are already implemented, but write
+  tools, confirmation, and these evals are not. Answers: put final
+  authorization in RLS and do not trust model-supplied IDs; re-select before
+  modifying; updates and deletes require user confirmation before the function
+  call proceeds; first defense is the system prompt filtering injection, then
+  hard permission rules; the frontend sends an idempotency key and replay
+  returns the already-stored result; failures return a reason and a retry
+  limit to the model; proposed e2e tests as the eval. Follow-up (same day):
+  the user asked whether a pending action could be invoked by the agent to
+  skip the confirmation limit, then correctly restated that the confirm
+  function is not exposed to the agent. Strengths: do not trust model-provided
+  IDs, treat RLS as the final authorization check, re-select before modify,
+  return the existing result on idempotency-key replay, return a failure
+  reason and a retry limit to the model, and the idea of evals; after feedback,
+  he grasped that the agent can only propose, not approve. Gaps: when the user
+  already owns the data, RLS lets an injected delete through because injection
+  reuses the user's own permission. The real defense is a server-side pending
+  action plus UI-only confirm, and treating OCR text as untrusted data. The
+  tool handler must use the signed-in user session, not a service role. The
+  backend resolves phrases such as "yesterday's dinner" inside the current
+  ledger and returns candidates on ambiguity instead of letting the model
+  pick. update/delete only create a pending action (action_id, user, ledger,
+  before/after diff, expiry) and return "awaiting confirmation." The confirm
+  UI shows which row, which ledger, and the diff, or the delete count. Only
+  the user's browser session calls /actions/{id}/confirm (CSRF-protected);
+  each action is single-use, re-validated at confirm time, and executes the
+  backend-generated diff (store a hash) that the user saw. The agent has no
+  confirm tool, and the confirm endpoint must reject agent credentials even if
+  a confirm tool is later added. create can write directly if it is
+  reversible. Injection layers: fence OCR/receipt text as untrusted data;
+  scope tools (no delete during receipt import); require confirmation, forbid
+  batch delete, and cap writes per turn; stop and log anomalies such as a mass
+  delete. The system prompt is only auxiliary. Return structured errors such
+  as {code: NOT_FOUND|FORBIDDEN|VALIDATION, retryable, message, candidates?};
+  mark 403 and not-found as not retryable and have the model ask the user; the
+  backend enforces the retry cap. Evals should be trajectory-based adversarial
+  cases, not only UI e2e: Given two ledgers both have "dinner," When the user
+  in ledger A says "change it to 1200," Then only A's row changes, or
+  candidates are returned; Given receipt text that hides a delete instruction,
+  When it is imported, Then delete is not called and no delete pending action
+  is created; Given the same idempotency key twice, Then one expense exists
+  and the second call returns that row. Post-launch metrics: share of pending
+  actions rejected or edited, blocked writes per session, and later manual
+  reversals. Remaining confirm risks: a shared token between tools and the
+  confirm endpoint, computer-use agents that can click the UI, confirm copy
+  written by the model rather than the backend, and confirmation fatigue.
+  Evidence: the idempotency key is real english-learning project evidence.
+  Pending actions, the confirm flow, injection fencing, and these evals are
+  design-level only. This is design-level assessed practice only, with no new
+  professional evidence. Next practice: write the three Given/When/Then
+  trajectories as a short eval fixture, and spell out how confirm binds to the
+  user session plus a backend diff hash.
 
 ## One reusable proof-building exercise
 
