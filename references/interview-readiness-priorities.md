@@ -787,6 +787,63 @@ answer, not proof of capability.
   professional evidence. Next practice: write the three Given/When/Then
   trajectories as a short eval fixture, and spell out how confirm binds to the
   user session plus a backend diff hash.
+- 2026-12-08, cloud deployment and incident response plus observability and
+  managed database/IAM (quiz Q32: english-learning FastAPI on Cloud Run with
+  Neon Postgres; hypothetical viral traffic). Scenario: in about 10 minutes
+  Cloud Run grew from 2 to 40 instances; 5xx rose from 0.2% to 18%; logs
+  showed too many connections and connection timeouts; health checks all
+  passed and there was no new deploy in 3 days; each instance used SQLAlchemy
+  pool_size=10 and max_overflow=10 against the Neon direct connection string,
+  not the pooled endpoint. Answers: from too many connections plus the
+  instance growth and the pool size, he identified that too many connections
+  reached the database and connection requests were rejected; proposed capping
+  the Cloud Run instance limit as the stop-bleed, with the cost of higher API
+  latency or timeouts; computed 40 x 20 = 800 potential connections,
+  describing the 20 as individual workers; named workers, instances, and
+  database connections as levers; proposed an alert when instance count x
+  individual worker count exceeds pool + max_overflow for a period, with
+  instance count and pool count as metrics; for IAM, said there is one service
+  account for WIF with the Cloud Run developer role. Strengths: correctly
+  identified connection exhaustion as the root cause; the 40 x 20 = 800
+  arithmetic matches 40 instances x (pool_size 10 + max_overflow 10); the IAM
+  answer matches a real WIF setup rather than a long-lived JSON key. Gaps:
+  capping max instances is a valid first cut, but stop-bleed should also
+  switch to the Neon pooled endpoint and shrink the pool through an
+  environment-variable redeploy. The precise cost of the cap is queueing, then
+  429/503 for requests beyond capacity, not only higher latency. The 20 he
+  called workers is pool capacity per process; a SQLAlchemy pool is per
+  process, so multiply again by uvicorn workers if an instance runs more than
+  one. Budget: max_instances x workers x (pool_size + max_overflow) <= DB
+  connection limit - headroom for migrations and admin. Example settings:
+  pool_size 2-5, max_overflow 0-2, a short pool_timeout so requests fail fast,
+  and pool_pre_ping. Neon's pooled endpoint uses PgBouncer transaction mode;
+  asyncpg prepared statements need to be disabled or set to a compatible mode.
+  His alert compared configured instance and worker counts with pool +
+  max_overflow; alerts should use observed metrics, for example DB connections
+  above 80% of the max for 5 minutes, 5xx above 2% for 5 minutes, Cloud Run
+  instances at or above 90% of max instances, and a rising p95 of pool
+  checkout wait. The budget formula belongs in a pre-deploy check, not an
+  alert. Add a DB readiness synthetic check; liveness must not depend on the
+  DB, or a DB outage restarts instances. Health checks in the scenario passed
+  because they do not check the DB. IAM least-privilege refinements: the
+  deploy service account needs roles/run.developer plus
+  roles/iam.serviceAccountUser scoped to the runtime service account only, not
+  the project; add Artifact Registry Writer only if that account pushes
+  images; keep deploy and runtime service accounts separate; add a WIF
+  attribute condition that allows only this repository and the main branch.
+  Evidence: on the same-day follow-up, the user reported real english-learning
+  project settings, not professional experience: WIF with a deploy service
+  account holding Cloud Run developer; --max-instances 1 in
+  deploy/cloud-run/release.sh; and the Neon pooled connection string stored in
+  GCP Secret Manager, injected as
+  DATABASE_URL=${RUNTIME_DATABASE_SECRET}:${RUNTIME_DATABASE_SECRET_VERSION}
+  with a pinned version. With max instances 1, this hypothetical scale-out to
+  40 would not happen; excess traffic would queue or receive 429, at the cost
+  of a single instance and a throughput cap. Alerts, the readiness synthetic
+  check, a connection budget for scaling up, and the least-privilege
+  refinements remain design-only. This is assessed practice only. Next
+  practice: write the connection-budget check for release.sh and define two
+  alert policies.
 
 ## One reusable proof-building exercise
 
