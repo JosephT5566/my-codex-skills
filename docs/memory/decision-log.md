@@ -2,6 +2,20 @@
 
 Record durable repo decisions here. Use reverse chronological order.
 
+## 2026-12-08: Adopt Career-Direction Plan for Existing-Project Proofs and Parallel Applications
+
+Decision: Joseph approved a career-direction plan with no new side project: allocate about 70% of effort to measurable proof-building features on existing projects and about 30% to targeted practice, while applying in parallel. Execution order is the Houzz frontend architecture/performance interview story first, then `english-learning` and `expense-app` proof-building, then a TravelSplit measured frontend case study.
+
+Reasoning:
+
+- Deepening existing projects produces concrete, verifiable interview evidence without diluting effort across another repository.
+- Applying in parallel keeps active hiring momentum while evidence is built.
+
+Implications:
+
+- Canonical detail, application focus, and evidence boundaries live in `references/interview-readiness-priorities.md` and `references/career-targeting.md`.
+- Treat all unshipped items in the plan as planned work, not completed evidence.
+
 ## 2026-10-23: Align Interview Coaching With Frontend and Product Targets
 
 Decision: Default interview practice to frontend architecture/performance and product system design.
