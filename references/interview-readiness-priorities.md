@@ -42,6 +42,12 @@ Plan approved by Joseph on 2026-12-08. Everything below is planned work, not com
   cluster was handed to the 路卡利歐 bot on 2026-12-08. #147 and #148 are approved `ai-ready` specs (as
   of 2026-12-07); #62 and #64 were still open without `ai-ready` as of 2026-12-08. None of this is
   implemented evidence yet.
+  Status update 2026-12-10 (from `origin/main` @ `49524f6`): #147 closed 2026-12-08 with in-app debug
+  details (PRs #151/#152), not Langfuse. The MCP wrap has layer 1 merged (PRs #153/#154, 2026-12-09: three read
+  tools, authenticated local `/mcp`, owner-bound RLS); #150 is still open and nothing is externally exposed.
+  #155 (per-user rate limit + embedding cache, `ai-ready` 2026-12-10) is the next planned piece, ahead of MCP
+  layer 3 inbox write tools and layer 2 external access; MCP OAuth (layer 4) is a longer-term goal. #148,
+  #62, #64, Langfuse, the eval set, and the FDE case study remain not done.
 - Priority 3: `expense-app` (planned): AI writes should only create pending actions that the user
   confirms in the UI. Add adversarial tests: a hidden delete instruction in receipt text, same-name
   expenses in two ledgers, and idempotency-key replay. This addresses the Q31 assessed-practice gap
@@ -936,8 +942,9 @@ exists. Personal-project traffic, latency, reliability, and operator reports rem
   plus implemented #123 contextual dialogue cards (closed 2026-12-06), `dialogue-v2`/`dialogue-v3` updates,
   and OIDC redirect sign-in (#139). Independently captured IAM/role evidence, restored-data reconciliation,
   full alert-delivery evidence, PWA Pages verification, and post-merge hosted verification remain
-  incomplete or unverified. Open #147 and #148 (`ai-ready` as of 2026-12-07) and open #62/#64 remain
-  planned only.
+  incomplete or unverified. #147 is closed (in-app debug details, PRs #151/#152, merged 2026-12-08) and MCP
+  layer 1 is merged (PRs #153/#154, 2026-12-09, local read-only endpoint). Open #148, #155, #62, #64, MCP
+  layers 2-4, and Langfuse remain planned only.
 - AI projects support structured output, streaming, authorization, and failure-boundary discussion.
   Retrieval and model-quality claims remain bounded by their recorded evaluations. The personal
   `english-learning` project implements the read-only assistant (#70) and structured extraction (#72)
