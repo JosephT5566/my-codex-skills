@@ -20,6 +20,18 @@ Target frontend-heavy and product-oriented full-stack roles now, but use them as
 
 Do not rank roles by title alone. Screen by actual work content and transferable skills.
 
+## 2026-12-08 Career Direction and Application Focus
+
+Plan approved by Joseph on 2026-12-08 (planned execution order, not completed evidence):
+
+- **Effort mix and parallel applications:** No new side project. Allocate about 70% of effort to measurable proof-building features in existing projects and about 30% to targeted practice, while applying in parallel. See `interview-readiness-priorities.md` for the five-priority order (Houzz interview story first, then `english-learning` and `expense-app` proofs, then the TravelSplit measured frontend case study, with practice in parallel).
+- **Application focus (as of 2026-12-08):** Taipei foreign-company and AI-related roles first. Treat remote as a bonus, not the default constraint. Immediate applications named by Joseph: Houzz Senior AI Engineer (referral), SearchApi AI Loop Engineer, ShopBack (confirm whether the role is hybrid), and Trend Micro AI Native Fullstack Engineer. These are intentions, not offers or submitted-application proof.
+- **Resume rule:** Keep AI experience described honestly as in progress until the planned `english-learning` and `expense-app` proofs (priorities 2 and 3) ship. Do not present planned Langfuse, MCP, eval, adversarial-test, or pending-confirm work as experience.
+- **Market context used for this plan:**
+  - 104《2026年科技業人才報告書》: software/network hiring cooled while AI-related work is a large share of software-and-network openings. https://blog.104.com.tw/104data-tech-industry-recruit-2026/
+  - 1111 / 資策會, reported 2026-11-24: 2026 Q1-Q3, AI Agent job-keyword demand grew 350% and LLM 140.70%. https://www.techbang.com/posts/135046-ai-engineer-and-agent-job-demand-growth
+  - 2026-11 analysis of 334 Taipei/New Taipei AI postings: evaluation, monitoring, and AI safety appear often in job content but are rarely listed as must-haves; API development is a common baseline. https://warmwater.dev/blog/taiwan-ai-engineer-job-market-2026
+
 ## Backend Depth Scale
 
 Use this scale when estimating fit:
@@ -110,7 +122,7 @@ Apply the evidence levels in `candidate-profile.md`. Project implementation can 
 
 ## Coaching Gap Defaults
 
-When relevant requirements recur in reviewed roles, surface these as practical homework:
+When relevant requirements recur in reviewed roles, surface these as practical homework (follow the 2026-12-08 execution order in `interview-readiness-priorities.md` when choosing the next proof item):
 
 - Interview filter risk: follow `interview-readiness-priorities.md`; make timed DSA primary when an algorithm screen is a current preparation goal. TypeScript is a familiarity default, not a requirement. Otherwise prioritize frontend architecture/performance evidence and product system design.
 - Frontend seniority evidence: build one measured architecture/performance case study with budgets, bundle and Core Web Vitals evidence, accessibility, failure states, and Playwright coverage.

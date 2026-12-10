@@ -6,9 +6,11 @@ product-facing AI roles. Select one primary practice focus and at most one proof
 
 ## Choose the immediate priority
 
-Updated 2026-10-23 after reviewing current roles and the user's coaching request. The default next
-investment is a measured frontend architecture/performance case study. Connect that work to
-product-oriented system design and the ability to review, explain, and verify AI-assisted changes.
+Updated 2026-12-08. Follow the dated career-direction plan below as the current default. The
+2026-10-23 default (a measured frontend architecture/performance case study, connected to
+product-oriented system design and the ability to review, explain, and verify AI-assisted changes)
+is now Priority 4 on TravelSplit, after the Houzz interview story and the `english-learning` /
+`expense-app` proofs.
 
 Treat interview preparation and capability evidence as separate decisions:
 
@@ -23,6 +25,35 @@ Treat interview preparation and capability evidence as separate decisions:
 The 2026-10-23 reviewed postings included frontend-anchor entry, allocation by existing strengths, and
 heavy use of coding agents. These observations support practicing transferable product judgment.
 They do not prove that all employers relax requirements or that AI replaces service ownership.
+
+### 2026-12-08 career direction plan
+
+Plan approved by Joseph on 2026-12-08. Everything below is planned work, not completed evidence.
+
+- Mix: no new side project. Allocate about 70% of effort to features in existing projects that produce
+  measurable evidence and about 30% to targeted practice. Continue applying in parallel with this work.
+- Priority 1: Prepare a 5-10 minute Houzz frontend architecture/performance interview story using
+  existing professional evidence (the +5.8% orders and +2.5% GMV mobile experiment, plus tradeoffs and
+  failures). This is interview communication of already-recorded professional work, not a new measured
+  case study.
+- Priority 2: `english-learning` proof-building (planned): #147 traces, intended to use Langfuse; #64
+  cost/latency events; #62 no-answer threshold plus an about-20-question eval set; #148 with adversarial
+  tests; wrap the existing tool assistant as an MCP server; write a one-page FDE-style case study. This
+  cluster was handed to the 路卡利歐 bot on 2026-12-08. #147 and #148 are approved `ai-ready` specs (as
+  of 2026-12-07); #62 and #64 were still open without `ai-ready` as of 2026-12-08. None of this is
+  implemented evidence yet.
+- Priority 3: `expense-app` (planned): AI writes should only create pending actions that the user
+  confirms in the UI. Add adversarial tests: a hidden delete instruction in receipt text, same-name
+  expenses in two ledgers, and idempotency-key replay. This addresses the Q31 assessed-practice gap
+  (write-capable AI tools). Not implemented.
+- Priority 4: TravelSplit (planned): a web-vitals LCP/INP before/after case study, fix issue #51
+  (mutation cache updating the wrong spreadsheet after a mid-flight sheet switch), and wire existing
+  `tests/*.test.mts` into CI. The measured frontend case study that earlier notes called the default
+  proof target is this item, not a new app.
+- Priority 5: Practice in parallel: product-oriented system design twice a week, 45 minutes spoken,
+  focusing on async reliability and AI safety/eval; AI-allowed interview drills (write scope and tests,
+  let an agent implement, then a 30-minute PR review); DSA at 2-3 TypeScript medium problems per week,
+  with a sprint only when a technical/algorithm round is scheduled.
 
 ## Capability and proof-building priorities
 
@@ -867,10 +898,16 @@ quality. Add durable async processing only after observed latency or failure beh
 
 ## Suggested cadence
 
-- General product/frontend preparation: one project deep dive or proof-building session, followed by
-  one short system-design or behavioral rehearsal using the same evidence.
-- Algorithm-screen preparation: three DSA sessions per week, about 45 minutes each, covering a new
-  pattern, a timed attempt, and a spaced re-solve. Keep at most one small portfolio exercise alongside it.
+- Active 2026-12-08 plan cadence: keep applying in parallel, split effort roughly 70% on measurable
+  proof-building in existing projects (following the 2026-12-08 priority order above) and 30% on
+  targeted practice.
+- Parallel practice: product-oriented system design twice a week (45 minutes spoken, focusing on async
+  reliability and AI safety/eval), AI-allowed interview drills (write scope and tests, let an agent
+  implement, then a 30-minute PR review), and 2-3 TypeScript medium DSA problems per week as baseline
+  maintenance.
+- Algorithm-screen sprint: a confirmed upcoming technical/algorithm screen can temporarily make timed
+  DSA primary (for example, three 45-minute sessions per week covering a new pattern, a timed attempt,
+  and a spaced re-solve), keeping at most one small portfolio exercise alongside it.
 - For a specific interview, prioritize its confirmed format, expected depth, and nearest deadline.
 - Review priorities after interview feedback or recurring JD requirements. A missing skill is not
   automatically the next investment with the greatest value.
@@ -888,18 +925,25 @@ exists. Personal-project traffic, latency, reliability, and operator reports rem
 
 ## Current project mapping
 
-- Frontend architecture/performance has strong professional product experience behind it, but the
-  shared references do not yet contain a focused measured case study. Build that proof first.
+- Proof-building order (2026-12-08 plan; unshipped items remain planned, not implemented): prepare the
+  Houzz frontend architecture/performance interview story first using existing professional evidence,
+  then `english-learning` proof-building (#147 traces intended for Langfuse, #64 cost/latency events,
+  #62 no-answer threshold and ~20-question eval set, #148 with adversarial tests, MCP server wrap, and
+  one-page FDE-style case study), then `expense-app` pending-confirm AI writes and adversarial tests,
+  then the TravelSplit measured web-vitals LCP/INP case study, #51 fix, and CI test wiring.
 - `english-learning` already supports project-level FastAPI/PostgreSQL boundaries, transactions,
-  idempotency, containerization, Cloud Run/Neon releases, rollback, health checks, and operational drills.
-  Independently captured IAM/role evidence, restored-data reconciliation, and full alert-delivery
-  evidence remain incomplete or partly operator-reported. These gaps matter most for roles expecting
-  independent service ownership.
+  idempotency, containerization, Cloud Run/Neon releases, rollback, health checks, and operational drills,
+  plus implemented #123 contextual dialogue cards (closed 2026-12-06), `dialogue-v2`/`dialogue-v3` updates,
+  and OIDC redirect sign-in (#139). Independently captured IAM/role evidence, restored-data reconciliation,
+  full alert-delivery evidence, PWA Pages verification, and post-merge hosted verification remain
+  incomplete or unverified. Open #147 and #148 (`ai-ready` as of 2026-12-07) and open #62/#64 remain
+  planned only.
 - AI projects support structured output, streaming, authorization, and failure-boundary discussion.
   Retrieval and model-quality claims remain bounded by their recorded evaluations. The personal
-  english-learning project implements the read-only assistant (#70) and structured extraction (#72)
-  under epic #78, closed as completed on 2026-11-10. A finished RAG tutor is not built; routing was
-  evaluated and is not wired in; alerts are not implemented. See `github-project-signals.md` for
-  dated merge evidence and limits.
+  `english-learning` project implements the read-only assistant (#70) and structured extraction (#72)
+  under epic #78 (closed 2026-11-10), later proposal/confirmation follow-ups, and #123 dialogue cards
+  (closed 2026-12-06). A finished RAG tutor is not built; routing was evaluated and is not wired in;
+  alerts are not implemented. In `expense-app`, pending-confirm AI writes and adversarial tests are
+  planned only, not implemented. See `github-project-signals.md` for dated merge evidence and limits.
 - Repository depth does not prove timed DSA ability. Use assessed performance when planning an
   algorithm-screen track, without inferring that every frontend/product interview has that screen.
