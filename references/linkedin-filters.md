@@ -6,7 +6,7 @@ Use these details when constructing LinkedIn search URLs or explaining freshness
 
 - Past 24 hours: `f_TPR=r86400`
 - Past 3 days: `f_TPR=r259200`
-- Use Past 24 hours first. Expand to Past 3 days only when the qualified pool is thin or the user explicitly asks for broader coverage.
+- Use Past 24 hours first. Daily Light expands to Past 3 days below 8 qualified roles within the screening budget. Deep Search always covers both windows.
 
 LinkedIn result counts are noisy search-volume indicators. Do not treat them as exact counts of qualified jobs.
 

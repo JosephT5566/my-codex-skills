@@ -1,6 +1,17 @@
 # LinkedIn Query Strategy
 
-Use this reference when a deep search needs more coverage than the daily core queries or when choosing a rotating adjacent family. Do not run every query in one session. Select the smallest set that covers the requested role families and recent tracker gaps.
+## Daily query choices
+
+Follow the daily coverage order in `career-targeting.md`. Pick one query per row. Use the default unless recent coverage or noisy results favor the alternate. An alternate replaces its default within the budget.
+
+| Family | Default | Alternate |
+| --- | --- | --- |
+| Senior frontend | `Senior Frontend Engineer React TypeScript` | `Frontend Engineer React TypeScript` |
+| Product / full-stack | `Product Engineer React TypeScript` | `Full Stack Engineer React TypeScript` |
+| AI product / applied | `AI Product Engineer TypeScript` | `Applied AI Engineer Product` |
+| AI-native / LLM | `LLM Application Engineer` | `AI Native Full Stack Engineer` |
+
+For an optional fifth query or deeper coverage, select from the relevant sections below. Avoid running the full inventory.
 
 ## Frontend Priority
 
@@ -76,7 +87,6 @@ Use broad queries such as `Application Engineer Semiconductor`, `Validation Engi
 
 ## Selection Rules
 
-- Start with the four daily core queries defined in the skill. Spend the first search coverage on frontend and senior frontend roles before expanding to frontend-heavy product/full-stack roles.
 - Check the most recent tracker tab and rotate toward a family not searched in the previous run.
 - In a Daily Light Run, add at most one adjacent family.
 - In a Deep Search Run, select queries across the requested primary families before adding adjacent searches.

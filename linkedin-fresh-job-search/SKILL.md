@@ -5,7 +5,7 @@ description: LinkedIn-first fresh job-search and application-prioritization work
 
 # LinkedIn Fresh Job Search
 
-Use this skill as a lightweight personal recruiter and career coach. Prioritize jobs where the user can apply before applicant volume builds up, then identify the five roles most deserving of limited application time. Optimize for interview probability, career growth, and market awareness, not raw job count. LinkedIn is the primary source; CakeResume is a supplemental Taiwan-focused source.
+Use this skill as a lightweight personal recruiter and career coach. Prioritize jobs where the user can apply before applicant volume builds up, then identify up to five roles most deserving of limited application time. Optimize for interview probability, career growth, and market awareness, not raw job count. LinkedIn is the primary source; CakeResume is a supplemental Taiwan-focused source.
 
 Do not add searches, open extra job pages, browse company websites, or introduce research steps for scoring or coaching. Derive all recommendations from information already collected during the normal search workflow and, when available, existing historical tracker outputs.
 
@@ -17,11 +17,9 @@ Choose the lightest mode that satisfies the request.
 
 Use this by default when the user asks for today's jobs or does not specify depth.
 
-- Search LinkedIn first with 3-5 focused queries.
-- Target 10 screened roles, with at least 5 credible `Apply Today` or `Maybe` leads when the market permits.
-- Stop after 10 qualified roles are verified or 15 direct postings are screened, whichever comes first.
-- Search CakeResume only when LinkedIn yields fewer than 8 qualified roles.
-- Do not run every adjacent query. Rotate one high-signal adjacent family per day based on recent tracker coverage.
+- Use four core LinkedIn queries plus at most one rotating query. Count distinct query strings once across freshness windows.
+- Count a unique direct posting as qualified only if it passes the freshness and eligibility screens, has urgency `Apply Today` or `Maybe`, and is tiered `Target` or `Strong Fit`. Apply this definition in both modes.
+- Aim to screen 10 roles. Stop at 10 qualified roles or 15 direct postings across all sources and windows, whichever comes first.
 - Update one dated tracker tab. If today's tab already exists, update it rather than creating a duplicate.
 
 ### Deep Search Run
@@ -37,84 +35,41 @@ Use when the user explicitly requests a comprehensive search, comparison across 
 ## Core Policy
 
 - Treat **Past 24 hours** as the first-pass search window.
-- Use **Past 3 days** as the fallback expansion window.
+- The **Past 3 days** window is conditional in Daily Light and required in Deep Search.
 - Ignore postings older than 3 days unless the user explicitly asks, the fit is exceptional, or there is a referral/recruiter path.
 - Explain that LinkedIn result counts are noisy search-volume indicators, not counts of perfect-fit jobs.
 - Complete the LinkedIn first pass before searching CakeResume.
 - Use CakeResume to supplement a thin LinkedIn pool, discover Taiwan-local employers, or find roles not present on LinkedIn. Do not let CakeResume displace stronger fresh LinkedIn matches.
-- Treat CakeResume listings without a verifiable posted or updated date as `Freshness unknown`. They may be `Maybe`, but not `Apply Today` based on freshness alone.
+- Treat CakeResume listings without a verifiable posted or updated date as `Freshness unknown`. Keep these in a separate unverified list at most as `Maybe`. Exclude them from qualified counts, the shortlist, and saved leads.
 
 ## Workflow
 
 1. Establish candidate profile signal.
    - Prefer the user's resume, LinkedIn profile, or stated background.
    - If available, read `references/candidate-profile.md` for a compact maintained profile snapshot and its evidence-calibration rules.
-   - If available, read `references/career-targeting.md` for maintained role-family priorities, backend-depth expectations, and mixed-role screening rules.
    - If available, read `references/job-search-sources.md` for the canonical tracking sheet or source links.
    - If available, read `references/github-project-signals.md` for side-project evidence that can strengthen fit notes and resume targeting.
    - Use the Chrome skill/plugin for live LinkedIn and CakeResume searching and for updates to the existing `2026 interview` Google Sheet because these workflows may depend on the user's logged-in browser account.
    - Keep this workflow browser-only. If Chrome cannot access the tracker, stop and report the Chrome blocker instead of creating or updating a replacement through another account.
    - Do not inspect cookies, local storage, passwords, or private session stores.
-   - Unless the user's current materials indicate otherwise, evaluate Joseph Tseng first as a product-minded frontend engineer, then expand toward frontend-heavy Product Engineer, Full-stack Product Engineer, and AI Product Engineer roles. Treat React/TypeScript/frontend architecture as the primary professional foundation. Use product ownership, backend/data integration, AI workflow integration, production debugging, experimentation, and release quality as differentiators rather than reasons to deprioritize strong frontend roles.
-   - Treat international companies, Europe opportunities, remote-first culture, product-focused organizations, and an L4/L5 growth trajectory as career-upside signals.
-   - Do not infer fit from title alone. Map the actual work to transferable skills: product ownership, system integration, backend boundary design, authorization/data access, observability, evaluation, AI tool safety, and cross-functional delivery.
+   - Use `references/career-targeting.md` for role priorities, application focus, and tie-breaks. If unavailable, use stated preferences and demonstrated strengths. Evaluate the actual responsibilities and transferable evidence rather than title alone.
 
 2. Build target role searches.
-   - Start from role labels that match the user's strongest evidence.
-   - Add broader aliases for volume and narrower aliases for precision.
-   - For a Daily Light Run, start with these four core LinkedIn queries in priority order:
-     - `Frontend Engineer React TypeScript`
-     - `Senior Frontend Engineer React TypeScript`
-     - `Product Engineer React TypeScript`
-     - `Frontend-heavy Full Stack Engineer`
-   - Add one rotating adjacent query only when useful:
-     - QA/quality day: `QA Automation Engineer SQL`
-     - ATE/test day: `ATE Software Engineer C++ C#`
-     - AI application day: `AI Product Engineer TypeScript` or `Applied AI Engineer Product`
-     - Agent/workflow day: `AI Agent Engineer Tool Calling` or `LLM Application Engineer`
-     - Tools/integration day: `Developer Tools Engineer TypeScript`, `Developer Productivity Engineer`, or `Solutions Engineer JavaScript`
-   - Check the most recent dated tracker tab before choosing the rotating query. Prefer a family that was not searched in the previous run.
-   - For a Deep Search Run or a noisy result pool, read `references/linkedin-query-strategy.md` and select the smallest relevant query set. Do not load or run the full inventory by default.
-   - For Joseph Tseng, default strong role families are ordered by current priority:
-     - Senior Frontend Engineer when the role involves complex product frontend, architecture, experimentation, performance, accessibility, design systems, realtime workflows, data visualization, or AI interfaces
-     - Frontend Platform Engineer / Web Platform UI Engineer
-     - Search / Marketplace Frontend Engineer
-     - CMS / Campaign Frontend Engineer
-     - Product Engineer with React/TypeScript product-web scope
-     - Full-stack Product Engineer / Frontend-heavy Full Stack Engineer
-     - AI Product Engineer / AI-Native Web Engineer / LLM Application Engineer when user-facing frontend/product work remains central
-     - Developer Experience / Developer Productivity / Internal Tools Engineer with frontend tooling, workflow automation, or coding-agent scope
-     - Solutions Engineer / Implementation Engineer / Forward Deployed Engineer for web, SaaS, CMS, e-commerce, AI workflow, or developer-tool products
-   - For Joseph Tseng, default adjacent role families are:
-     - Applied AI Engineer when product-facing and focused on LLM application integration rather than ML research
-     - AI Agent Engineer / Agent Infrastructure Engineer when tool calling, human approval, evaluation, tracing, permissions, or developer workflows are central
-     - Developer Productivity Engineer / AI Workflow Engineer / Coding Agent Workflow Engineer
-     - Product Engineer / Full Stack Product Engineer
-     - Web Platform UI Engineer
-     - Developer Tools / Developer Experience Engineer
-     - Internal Tools Engineer
-     - Solutions Engineer
-     - Implementation Engineer / Forward Deployed Engineer
-     - Technical Product Manager only when the posting values hands-on engineering/product delivery evidence
-     - Software QA Engineer / QA Engineer only when the role emphasizes test planning, release quality, debugging, automation, or engineering coordination
-     - Validation Engineer / System Validation Engineer with software, firmware, application, or product-quality scope
-     - Application Engineer / Field Application Engineer for semiconductor, hardware, SaaS, CMS, e-commerce, or technical product roles
-     - Technical Project Engineer / Technical Program Engineer when engineering coordination and quality ownership are central
-   - Use `references/linkedin-query-strategy.md` for extended primary and adjacent query pools. Treat its broad queries as discovery pools and screen individual jobs carefully before ranking them.
+   - Read Daily search coverage in `references/career-targeting.md` and Daily query choices in `references/linkedin-query-strategy.md`. Explicit role or location requests override defaults.
+   - Daily Light: run one 24-hour query per core family before spending the direct-posting budget. Screen promising cards across families. Check the latest dated tracker tab before choosing an optional fifth query from an underrepresented adjacent family.
+   - Deep Search: use the extended query inventory for primary, adjacent, and eligible remote roles. Select the smallest set that covers the requested scope.
 
 3. Search sources, freshness windows, and geographies.
-   - First run LinkedIn searches with `f_TPR=r86400` for past 24 hours.
-   - Expand to `f_TPR=r259200` only when fewer than 8 qualified roles remain after deduplication and basic screening.
-   - In a Daily Light Run, search CakeResume only when LinkedIn still yields fewer than 8 qualified roles after the 3-day expansion.
-   - In a Deep Search Run, search CakeResume after LinkedIn regardless of count.
-   - On CakeResume, reuse the highest-signal role queries rather than running the entire broad query set. Start with frontend, React/TypeScript, product engineer, QA automation, ATE software, and AI application searches.
+   - Read `references/linkedin-filters.md` for URL parameters and count interpretation. Run LinkedIn's 24-hour pass first. Deduplicate across queries, windows, and sources.
+   - Daily Light: below 8 qualified roles, widen selected LinkedIn queries to 3 days. If still below 8, supplement with CakeResume. The shared 15-posting limit overrides both fallbacks. Never open more postings once the limit is reached.
+   - Deep Search: always run the 3-day LinkedIn pass and then CakeResume, even at 8 or more qualified roles. The daily caps do not apply.
+   - On CakeResume, reuse the highest-signal queries from this run.
    - In a Daily Light Run, use at most two CakeResume queries and stop when the combined qualified pool reaches 10 roles.
    - Prefer CakeResume listings with an explicit posted or updated time within 3 days. Record the displayed wording exactly.
    - If CakeResume exposes no reliable date, record `Freshness unknown` and rank conservatively.
    - Open and screen the direct CakeResume job page. Do not use a generic search-results URL for a selected lead.
    - Deduplicate by normalized company name plus role title. When the same opening appears on LinkedIn and CakeResume, keep one row and prefer the source with clearer freshness, applicant-volume, recruiter, or application-path signals. LinkedIn remains the default canonical source when signals are otherwise equal.
-   - For Joseph Tseng, default the location focus to Taiwan/Taipei first, especially `Taipei City, Taiwan`, unless the user asks for another geography.
-   - Expand beyond Taiwan for remote roles when the posting is plausibly open to Taiwan-based candidates. Prioritize APAC remote, Asia remote, Taiwan remote, global/worldwide remote, and Singapore or Hong Kong remote-friendly roles.
+   - Use the current geography and employer preferences from `references/career-targeting.md`. Apply the tracker freshness rules in `references/job-search-sources.md` before saving leads. Include eligible remote opportunities within the mode's budget. Deep Search also covers APAC remote.
    - Treat United States-only remote searches as a selective stretch pool, not the default. Include US remote roles only when the posting is an unusually strong React/TypeScript/product-frontend match and does not require US work authorization, US payroll, or strict US-only location.
    - Keep location, remote, hybrid, and onsite preferences aligned with the user's profile or request.
 
@@ -155,15 +110,15 @@ Use when the user explicitly requests a comprehensive search, comparison across 
      - cybersecurity testing roles requiring penetration-testing specialization, IEC 62443/RED/CRA ownership, OSCP/CPENT-style credentials, or security domain depth unless the user explicitly targets cybersecurity
      - technical project roles dominated by industrial automation project delivery, process-industry site management, heavy travel, BOM/pre-sales support, or schedule/budget ownership with limited software/product-building scope
      - hardware/product-engineer roles that are not web product engineering
-     - remote roles that are United States-only, require US work authorization, or require US payroll unless the fit is exceptional
+     - remote postings with unresolved location or payroll restrictions. Exclude confirmed ineligible roles.
      - postings older than 3 days
      - CakeResume listings with no visible freshness signal when enough verified-fresh roles are available
    - After screening, rank every reviewed role using only captured evidence across four dimensions:
      - `Skill Match`: React, TypeScript, GraphQL, frontend architecture, product engineering, web platform development, marketplaces, experimentation, production-scale systems, backend feature ownership, and applied AI workflow integration.
      - `Career Growth Match`: ownership, leadership, technical scope, seniority trajectory, product influence, backend/data judgment, AI-product capability, and cross-functional collaboration.
-     - `Location Match`: Europe eligibility, international hiring, remote-first or remote-friendly culture, and plausible Taiwan/APAC eligibility.
+     - `Location Match`: eligibility and work arrangements against the current request and shared application focus. Treat optional preferences as bonuses.
      - `Company Quality Signals`: visible evidence in the posting or search results that the employer is product-led, SaaS-oriented, engineering-driven, or operating at meaningful scale. Do not research the company separately.
-   - When two roles have similar interview probability and career upside, prefer the role that uses Joseph's demonstrated frontend/product strengths while adding credible backend scope. Do not prefer a backend-heavier title merely because it says `Full Stack`.
+   - Apply the tie-breaks in `references/career-targeting.md`. A full-stack title alone adds no weight.
    - Use qualitative evidence rather than fabricated precision. Do not show a numeric score unless the user explicitly requests one.
    - Assign one opportunity tier:
      - `Target`: high career upside with strong engineering/product signals plus international, Europe-friendly, or remote-friendly exposure. Action: apply immediately, customize the resume, and seek a referral when a visible path exists.
@@ -173,21 +128,21 @@ Use when the user explicitly requests a comprehensive search, comparison across 
    - Keep freshness labels separate from opportunity tiers:
      - `Apply Today`, `Maybe`, and `Skip` describe urgency and plausibility.
      - `Target`, `Strong Fit`, `Practice`, and `Skip` describe career priority.
-   - Select a maximum of five daily application priorities from `Target` and `Strong Fit` roles. Rank them by:
+   - Select up to five application priorities from qualified roles. List `Practice` separately and exclude it from the quota. Rank the shortlist by:
      1. plausible interview probability
      2. career upside
      3. freshness and applicant timing
      4. application effort required
-   - Prefer five strong choices over filling the quota. If fewer than five roles deserve an application, say so explicitly.
+   - Never pad the list. If fewer than five roles deserve an application, say so explicitly.
 
 5. Produce the output.
    - Lead with `Today's Application Shortlist`, containing at most five roles in priority order.
    - For each recommended role, report:
      - `Company`
      - `Role`
-     - `Tier`: `Target`, `Strong Fit`, or `Practice`
+     - `Tier`: `Target` or `Strong Fit`
      - `Why It Matches`: 2-4 concise evidence bullets
-     - `Suggested Action`: one or more of `Apply today`, `Customize resume first`, `Find referral`, or `Practice interview opportunity`
+     - `Suggested Action`: one or more of `Apply today`, `Customize resume first`, or `Find referral`
      - source, freshness, location, and direct job URL
    - State which shortlisted roles deserve resume customization. Reserve customization for `Target` roles or roles where a specific JD requirement can be addressed with existing candidate evidence.
    - List remaining reviewed roles compactly by tier so the user can see what was deprioritized without receiving another long job list.
@@ -217,8 +172,8 @@ Use when the user explicitly requests a comprehensive search, comparison across 
    - When using Chrome to update the sheet, claim an existing open tab titled `2026 interview` when available. Add or rename today's `<YYYY-MM-DD> Results` tab, and use the previous dated tab as the visual/template reference.
    - If Chrome paste shortcuts do not work in Google Sheets, use the Chrome-accessible sheet UI plus the system clipboard as needed, then verify visually that the data landed in the grid.
 
-6. Produce career coaching from reviewed evidence.
-   - Perform this analysis after all jobs in the existing run are reviewed. Do not collect additional jobs or open additional pages.
+6. Produce coaching from reviewed evidence.
+   - For Daily Light, use only the gap and homework sections for at most one recurring gap. For Deep Search or a weekly review, use all sections. Include additional sections on explicit request. Never open additional job pages for coaching.
    - `Market Gap Analysis`:
      - Identify only recurring requirements relevant to the candidate's target frontend/product career path that are less represented in the candidate profile.
      - Show at most three gaps.
@@ -230,7 +185,7 @@ Use when the user explicitly requests a comprehensive search, comparison across 
      - Report `Priority` (`High`, `Medium`, or `Low`), `Suggested learning topics`, `Suggested project or exercise`, `Estimated effort`, and `Interview relevance` (`High`, `Medium`, or `Low`).
      - Make exercises interview-oriented and reusable, such as a focused system-design walkthrough, architecture extension to an existing project, or concise implementation exercise. Avoid generic course lists.
      - After a recurring requirement appears in the reviewed set or a shortlisted role, use the conditional routing table in `references/career-targeting.md`. Read only the smallest matching drill; do not load the full drill library.
-     - Treat an uncompleted drill as homework only. Upgrade readiness after a completed session records Joseph's actual strengths and remaining gaps.
+     - Treat an uncompleted drill as homework only. Upgrade readiness only after observed performance supports it.
    - `Engineering Lifecycle Coaching`:
      - When a reviewed requirement or the user's request concerns high-level delivery practice, read only the smallest matching reference below. Do not load the full lifecycle library by default.
        - Overall engineering-lifecycle gap summary, learning sequence, or readiness update: `references/engineering-lifecycle/engineering-lifecycle-learning-plan.md`
@@ -270,19 +225,6 @@ Use when the user explicitly requests a comprehensive search, comparison across 
 
 ## Completion Report
 
-At the end of a run, report:
-
-- run mode used
-- sources searched
-- queries run
-- number of direct postings screened
-- number of qualified roles saved
-- whether CakeResume fallback was triggered and why
-- ranked application shortlist of up to five roles
-- roles requiring resume customization
-- top three market gaps and practical homework
-- backend-depth fit note for shortlisted mixed roles when backend ownership expectations are visible
-- interview-readiness assessment
-- career signal watch, or an explicit insufficient-history note
-
-Read `references/linkedin-filters.md` when constructing LinkedIn search URLs or explaining freshness counts.
+- Both modes: lead with the shortlist, customization and material backend-depth notes, then separate practice opportunities and other reviewed roles. Report sources, mode, queries, direct postings screened, qualified roles found and saved, tracker status, and the reason for using or skipping CakeResume. Mention any budget cutoff.
+- Daily Light: include at most one recurring market gap and one practical next step when supported. Omit the full readiness assessment and trend report unless requested.
+- Deep Search or weekly review: include up to three recurring gaps, matching homework, seven readiness categories, and career signals or the insufficient-history note. Honor explicit requests for individual sections in either mode.

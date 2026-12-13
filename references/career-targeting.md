@@ -47,6 +47,17 @@ Default Joseph assessment: project-level backend feature owner with assessed API
 
 Recent practice also covers PostgreSQL schema tradeoffs, RLS reasoning, idempotency, durable async jobs, lease/fencing concepts, transactional concurrency, ambiguous timeouts, and outbox tradeoffs. Apply the evidence levels in `candidate-profile.md`: mixed or incomplete session results support calibrated readiness notes, not blanket claims of mastery.
 
+## Daily search coverage
+
+Use the current application focus above for geography and employer preferences. Keep the evidence-based ranking order separate from query coverage. Search these four families every ordinary day, starting with frontend:
+
+1. Senior frontend with product ownership.
+2. Product engineering or frontend-heavy full-stack.
+3. AI product or applied AI engineering.
+4. AI-native full-stack or LLM application engineering.
+
+Use `linkedin-query-strategy.md` for search terms and one optional rotating family. A search slot never guarantees a shortlist position. Break comparable ties in favor of proven frontend strengths with credible growth potential. Remote work is a bonus. Local hybrid and onsite roles remain eligible.
+
 ## Full-stack Targeting Now
 
 Promote a full-stack role to `Target` or `Strong Fit` when most of the following are true:
