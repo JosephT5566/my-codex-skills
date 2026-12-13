@@ -13,6 +13,7 @@ Use the conversation first. Read only references relevant to the request:
 
 - `references/candidate-profile.md` for positioning, evidence calibration, and assessed practice.
 - `references/interview-readiness-priorities.md` when choosing a default topic, recommending next steps, or planning preparation time.
+- `references/interview-practice-log.md` for previous answers, recurring gaps, and rotation history. Scan recent lines beginning with `- YYYY-MM-DD,` for topic selection. Read only matching entries when assessing progress. Skip the log for unrelated explanations and general planning.
 - `references/career-targeting.md` when a target role mixes frontend, backend, AI, or operational responsibilities.
 - `references/github-project-signals.md` for project implementation and verification limits.
 - `references/resume-2026.md` when claimed professional experience matters.
@@ -73,7 +74,7 @@ After an answer:
 1. Rate it **Strong**, **Acceptable but incomplete**, or **Weak / risky**.
 2. Explain what worked and the most consequential gap at the selected track's depth.
 3. Give a stronger first-person interview answer when the user wants model answers. Preserve actual experience. Label hypothetical designs and assumptions. For coding drills, respect requests for independent attempts or hints before showing a solution.
-4. Update a compact record of demonstrated strengths, hint dependence, and recurring gaps. Upgrade readiness only for work the user completed and explained.
+4. Record demonstrated strengths, hint dependence, and recurring gaps. For completed quizzes, append a compact dated entry to `references/interview-practice-log.md` or update the existing entry for the same quiz. Keep follow-ups together. Upgrade readiness only for work the user completed and explained.
 5. Ask one follow-up on the same topic, unless the user requested an explanation, summary, or stop.
 
 Keep feedback and the follow-up in one response. Continue the topic until the important tradeoffs are defended. Change tracks deliberately rather than restarting a rotation after every answer.

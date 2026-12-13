@@ -77,5 +77,5 @@ Reasoning:
 
 Implications:
 
-- The rotation and assessed practice log live in `references/interview-readiness-priorities.md`; `engineering-interview-coach` routes recurring quizzes to it.
+- The rotation rules live in `references/interview-readiness-priorities.md`. As of 2026-12-13, `engineering-interview-coach` reads dated assessments separately from `references/interview-practice-log.md`.
 - Quiz results are assessed practice, not professional or production evidence.

@@ -22,6 +22,7 @@ Read repository instructions and `docs/memory/reference-memory.md` and `skill-me
 | Project implementation and verification | `references/github-project-signals.md` |
 | Role preferences and screening | `references/career-targeting.md` |
 | Training priorities | `references/interview-readiness-priorities.md` |
+| Completed quiz assessments and rotation history | `references/interview-practice-log.md` |
 | Practice or delivery guidance | Matching drill or engineering-lifecycle reference |
 
 Confirm current filenames and authority rules from the files themselves; this table is a starting point.

@@ -15,6 +15,10 @@ Agent instructions and durable repo memory:
 - [docs/memory/workflow-memory.md](docs/memory/workflow-memory.md)
 - [docs/memory/decision-log.md](docs/memory/decision-log.md)
 
+## Validate the skills
+
+Run `python3 scripts/validate_skills.py` with PyYAML installed. See [validation and tests](docs/memory/workflow-memory.md#validate-skills).
+
 ## Symlink the skills
 Link the skills in this repo to Codex:
 

@@ -5,7 +5,7 @@ description: Export a Markdown resume, cover letter, or application document to 
 
 # Markdown Resume Exporter
 
-Preserve the supplied content. For requested writing changes, finish drafting with `tailored-resume-generator` before exporting.
+Preserve the supplied content. For requested writing changes, finish drafting with `$tailored-resume-generator` before exporting.
 
 ## Run the helper
 
