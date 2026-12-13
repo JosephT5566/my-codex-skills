@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 
-PDF_ENGINES = ("pdflatex", "xelatex", "lualatex", "tectonic")
+LATEX_ENGINES = ("pdflatex", "xelatex", "lualatex", "tectonic")
 CHROME_PATHS = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -36,16 +36,22 @@ def default_css(source: Path) -> Path | None:
         Path(__file__).resolve().parent / DEFAULT_CSS_NAME,
     )
     for candidate in candidates:
-        if candidate.exists():
+        if candidate.is_file():
             return candidate
     return None
 
 
 def output_path(source: Path, fmt: str, explicit: str | None) -> Path:
-    if explicit:
-        return Path(explicit).expanduser().resolve()
-    suffix = ".txt" if fmt == "txt" else f".{fmt}"
-    return source.with_suffix(suffix)
+    output = Path(explicit).expanduser().absolute() if explicit else source.with_suffix(f".{fmt}")
+    if output == source or (output.exists() and output.samefile(source)):
+        raise SystemExit("Output must differ from the source Markdown file.")
+    if output.suffix.lower() != f".{fmt}":
+        raise SystemExit(f"Output must end in .{fmt} for --format {fmt}.")
+    if output.is_symlink() or (output.exists() and not output.is_file()):
+        raise SystemExit(f"Output must be a regular file: {output}")
+    if not output.parent.is_dir():
+        raise SystemExit(f"Output directory does not exist: {output.parent}")
+    return output
 
 
 def pandoc_base(pandoc: str, source: Path, output: Path) -> list[str]:
@@ -119,6 +125,7 @@ def export_pdf_with_chrome(pandoc: str, source: Path, output: Path, css: Path | 
         [
             chrome,
             "--headless",
+            f"--user-data-dir={output.parent / 'chrome-profile'}",
             "--disable-gpu",
             "--no-pdf-header-footer",
             f"--print-to-pdf={output}",
@@ -131,26 +138,39 @@ def export_pdf_with_chrome(pandoc: str, source: Path, output: Path, css: Path | 
     return False
 
 
-def export_pdf(pandoc: str, source: Path, output: Path, css: Path | None, engine: str) -> None:
-    engines = PDF_ENGINES if engine == "auto" else (engine,)
+def export_pdf(pandoc: str, source: Path, output: Path, css: Path | None, engine: str) -> bool:
+    html_engines = ("weasyprint", "chrome")
+    engines = html_engines + LATEX_ENGINES if css else LATEX_ENGINES + html_engines
+    if engine != "auto":
+        engines = (engine,)
     for candidate in engines:
+        output.unlink(missing_ok=True)  # Only the staged PDF from a failed attempt.
         if candidate == "weasyprint":
+            success = export_pdf_with_weasyprint(pandoc, source, output, css)
+        elif candidate == "chrome":
+            success = export_pdf_with_chrome(pandoc, source, output, css)
+        elif shutil.which(candidate):
+            success = export_pdf_with_latex(pandoc, source, output, candidate)
+        else:
             continue
-        if shutil.which(candidate) and export_pdf_with_latex(pandoc, source, output, candidate):
-            return
+        if success and output.is_file():
+            with output.open("rb") as pdf:
+                if pdf.read(5) == b"%PDF-":
+                    if css and candidate in LATEX_ENGINES:
+                        sys.stderr.write(f"{candidate} produced the PDF without CSS.\n")
+                    return True
+    return False
 
-    if engine in ("auto", "weasyprint") and export_pdf_with_weasyprint(pandoc, source, output, css):
-        return
 
-    if engine in ("auto", "chrome") and export_pdf_with_chrome(pandoc, source, output, css):
-        return
-
-    html_fallback = output.with_suffix(".html")
-    export_non_pdf(pandoc, source, html_fallback, "html", css)
-    raise SystemExit(
-        "PDF export failed because no working PDF engine was available. "
-        f"Generated HTML fallback: {html_fallback}"
-    )
+def write_fallback(pandoc: str, source: Path, staged: Path, output: Path, css: Path | None) -> None:
+    html = staged.with_suffix(".html")
+    export_non_pdf(pandoc, source, html, "html", css)
+    fallback = output.with_suffix(".html")
+    try:
+        fallback.hardlink_to(html)
+    except FileExistsError:
+        raise SystemExit(f"PDF export failed. Preserved existing HTML: {fallback}") from None
+    raise SystemExit(f"PDF export failed. Generated HTML fallback: {fallback}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -163,7 +183,7 @@ def parse_args() -> argparse.Namespace:
         help="Output format. Default: pdf.",
     )
     parser.add_argument("--output", help="Output file path.")
-    parser.add_argument("--css", help="CSS file for HTML or WeasyPrint PDF export.")
+    parser.add_argument("--css", help="CSS file for HTML, WeasyPrint or Chrome.")
     parser.add_argument(
         "--engine",
         default="auto",
@@ -176,22 +196,28 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     source = Path(args.source).expanduser().resolve()
-    if not source.exists():
+    if not source.is_file():
         raise SystemExit(f"Source file does not exist: {source}")
     if source.suffix.lower() not in {".md", ".markdown"}:
         raise SystemExit(f"Source must be Markdown: {source}")
 
-    pandoc = require_pandoc()
-    css = Path(args.css).expanduser().resolve() if args.css else default_css(source)
     output = output_path(source, args.format, args.output)
+    css = Path(args.css).expanduser().resolve() if args.css else default_css(source)
+    if css and not css.is_file():
+        raise SystemExit(f"CSS file does not exist: {css}")
+    pandoc = require_pandoc()
 
-    if args.format == "pdf":
-        export_pdf(pandoc, source, output, css, args.engine)
-    else:
-        export_non_pdf(pandoc, source, output, args.format, css)
-
-    if not output.exists() or output.stat().st_size == 0:
-        raise SystemExit(f"Export did not produce a valid file: {output}")
+    # A failed export must leave any previous output untouched.
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        staged = Path(tmp) / output.name
+        if args.format == "pdf":
+            if not export_pdf(pandoc, source, staged, css, args.engine):
+                write_fallback(pandoc, source, staged, output, css)
+        else:
+            export_non_pdf(pandoc, source, staged, args.format, css)
+        if not staged.is_file() or staged.stat().st_size == 0:
+            raise SystemExit(f"Export did not produce a valid file: {output}")
+        staged.replace(output)
 
     print(output)
     return 0

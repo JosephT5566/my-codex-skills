@@ -1,83 +1,30 @@
 ---
 name: markdown-resume-exporter
-description: Export Markdown resumes and resume-like documents to PDF, DOCX, HTML, or plain text using Pandoc and available local PDF engines, with fallback handling and output verification.
+description: Export a Markdown resume, cover letter, or application document to PDF, DOCX, HTML, or plain text with Pandoc. Use for conversion, CSS styling, PDF fallback, and file verification.
 ---
 
 # Markdown Resume Exporter
 
-Use this skill when the user wants to convert a Markdown resume, cover letter, or similar Markdown application document into PDF, DOCX, HTML, or plain text.
+Preserve the supplied content. For requested writing changes, finish drafting with `tailored-resume-generator` before exporting.
 
-Keep this skill separate from resume-writing skills. This skill handles file export mechanics only; it should not rewrite resume content unless the user asks.
+## Run the helper
 
-## Workflow
-
-1. Identify the source Markdown file and desired output format.
-2. Prefer the local helper script:
-
-   ```bash
-   python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py SOURCE.md --format pdf
-   ```
-
-3. The helper automatically uses CSS in this order:
-
-   - `--css PATH` when explicitly provided.
-   - `resume-pandoc.css` next to the source Markdown file.
-   - Bundled `scripts/resume-pandoc.css` from this skill.
-
-   Pass `--css` only when a specific export needs to override the reusable bundled style:
-
-   ```bash
-   python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py SOURCE.md --format pdf --css resume-pandoc.css
-   ```
-
-4. Verify that the output file exists and report the exact path.
-5. If PDF export fails because no PDF engine is installed, generate HTML and/or DOCX as a fallback and explain which dependency is missing.
-6. In sandboxed sessions, headless Chrome may need an escalated rerun because it launches a macOS app.
-
-## Export Behavior
-
-The helper script:
-
-- Uses `pandoc` when available.
-- For PDF, tries available engines in this order: `pdflatex`, `xelatex`, `lualatex`, `tectonic`.
-- If no LaTeX-style engine is available, tries HTML-to-PDF paths with `weasyprint`, then headless Chrome.
-- If PDF is unavailable, can still produce `html`, `docx`, or `txt` outputs through Pandoc.
-- Uses `resume-pandoc.css` from the source file directory when present, otherwise falls back to the bundled `scripts/resume-pandoc.css`.
-
-## Common Commands
-
-Export PDF:
+Resolve `scripts/export_resume.py` relative to the directory containing this SKILL.md, following the installed skill link. Set `SKILL_DIR` to that directory and use absolute source and output paths when working outside the document folder.
 
 ```bash
-python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py resume.md --format pdf
+python3 "$SKILL_DIR/scripts/export_resume.py" "$SOURCE" --format pdf
+python3 "$SKILL_DIR/scripts/export_resume.py" "$SOURCE" --format pdf --css "$STYLE" --output "$PDF"
+python3 "$SKILL_DIR/scripts/export_resume.py" "$SOURCE" --format docx
 ```
 
-Export DOCX:
+- Use `--format pdf`, `docx`, `html`, or `txt`. Pandoc is required for all formats.
+- The default destination replaces the Markdown extension. An explicit output needs the matching extension and an existing parent directory. Avoid replacing unrelated files. The helper rejects symlink destinations and aliases of the source.
+- HTML and CSS-capable PDF engines use `--css`, then `resume-pandoc.css` beside the source, then the bundled stylesheet. HTML links to the stylesheet, so keep it accessible.
+- With CSS, automatic PDF export tries WeasyPrint and headless Chrome before pdflatex, xelatex, lualatex, and tectonic. Without CSS, LaTeX engines run first. For strict styling, select `--engine chrome` or `--engine weasyprint`. An explicit engine disables other PDF engines.
+- Headless Chrome uses a temporary profile and may need sandbox approval on macOS.
 
-```bash
-python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py resume.md --format docx
-```
+## Verify and report
 
-Export HTML:
+Check the exit status and the printed path. Verify that the new file opens in the requested format. For PDF, check page count, clipping, and page breaks when possible. Report any CSS fallback warning and the exact output path.
 
-```bash
-python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py resume.md --format html
-```
-
-Export plain text:
-
-```bash
-python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py resume.md --format txt
-```
-
-Choose an explicit output path:
-
-```bash
-python3 /Users/joseph/.agents/skills/markdown-resume-exporter/scripts/export_resume.py resume.md --format pdf --output resume-final.pdf
-```
-
-## Notes
-
-- Do not recommend installing full MacTeX unless the user wants a complete LaTeX environment. For resume export only, lighter options such as BasicTeX, Tectonic, WeasyPrint, or headless Chrome export are usually enough.
-- If the user asks whether exact PDF styling is important, prefer HTML/PDF export with CSS over LaTeX PDF export.
-- Do not overwrite source Markdown content.
+On PDF failure, check stderr for the generated HTML path. The helper preserves an existing HTML file. If needed, export to a fresh HTML or DOCX path. Report the specific failure and any usable alternative. Never report a pre-existing PDF as a successful export.

@@ -9,9 +9,9 @@ This file records the repo's active skill inventory and how the skills relate to
 | `engineering-interview-coach` | Adaptive frontend, product, DSA, backend, and AI-engineering interview coaching, preparation advice, and explanations. | Reads candidate profile and canonical interview priorities for default routing; uses career targeting, resume, project signals, and selected drills as needed. |
 | `jd-resume-fit-scorer` | Recruiter-style JD/resume scoring with evidence mapping and ATS gaps. | Reads resume/profile/project references when available. |
 | `linkedin-fresh-job-search` | Fresh LinkedIn-first job discovery and application prioritization. | Reads candidate profile, career targeting, source links, query strategy, and project signals. Uses live browser context for LinkedIn/Sheets workflows. |
-| `markdown-resume-exporter` | Converts Markdown resumes or similar documents into PDF, DOCX, HTML, or text. | Uses bundled export script and CSS. Does not rewrite content. |
+| `markdown-resume-exporter` | Converts Markdown resumes or similar documents into PDF, DOCX, HTML, or text. | Resolves the helper relative to the skill. Stages outputs and prefers CSS-capable PDF engines when styled. Run `python3 -m unittest discover -s markdown-resume-exporter/tests` after changes. |
 | `managing-shared-references` | Maintains canonical shared references and coordinates affected skill consumers. | Resolves the source repo, reads reference/skill memory, and inspects consumer paths and symlink configuration; does not require its own skill-local references link. |
-| `tailored-resume-generator` | Tailors resumes to specific job descriptions. | Reads shared resume, candidate profile, and project signals when available. |
+| `tailored-resume-generator` | Tailors resumes to specific job descriptions. | Checks claims against the matching resume, profile, and project signals. Separates employment, implementation, and deployment. Excludes practice and plans from experience. |
 
 ## Cross-Skill Boundaries
 
