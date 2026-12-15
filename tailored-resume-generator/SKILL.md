@@ -58,3 +58,29 @@ Supported bullet under Projects:
 - Implemented schema validation for generated drafts and tested it locally with fixture inputs.
 
 Leave production usage and accuracy gains out of the resume until verified.
+
+## Optional review modes
+
+Review modes inspired by HireReady (MIT, https://github.com/Charliecl-Lau/HireReady).
+
+### Audit bullets
+
+Only when the user requests a bullet audit or review, return one row per bullet. Leave the resume unchanged.
+
+| # | Original bullet (quoted exactly) | Likely recruiter read | Missing detail | Revision direction | Evidence-preserving rewrite | Question to confirm |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Label each issue in Missing detail as qualification, presentation, or undocumented outcome. Support every rewrite with the references or supplied resume. Turn missing facts into questions and retain the original wording if no stronger claim is supported.
+
+### Interview for missing evidence
+
+When the references leave a bullet unclear, start with the gap that matters most for the target role. Ask one focused question per turn. As relevant, establish what the candidate personally contributed, the baseline, unit and period of a measured or estimated result, why a decision or pivot occurred, or whether deployment or adoption actually happened.
+
+Briefly restate each answer for confirmation. Keep unconfirmed details out of the resume. Only if the user asks to record confirmed answers, follow `$managing-shared-references` to date entries and distinguish facts, evidence, and unverified claims.
+
+### Explain priority revisions
+
+After the tailored draft, when useful or requested, show up to five changes in priority order outside the resume. Cite the supporting resume section or reference for each change. Keep gaps and confirmation questions separate.
+
+| Before | After | Why it helps for this JD | Evidence source |
+| --- | --- | --- | --- |

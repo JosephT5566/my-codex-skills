@@ -16,7 +16,7 @@ This file records the repo's active skill inventory and how the skills relate to
 ## Cross-Skill Boundaries
 
 - Resume writing belongs in `tailored-resume-generator`.
-- Resume export mechanics belong in `markdown-resume-exporter`.
+- Resume export mechanics belong in `markdown-resume-exporter`. Its optional `scripts/check_ats_text.py` compares extracted PDF or DOCX text with the Markdown source.
 - Job fit scoring belongs in `jd-resume-fit-scorer`.
 - Job discovery and prioritization belong in `linkedin-fresh-job-search`.
 - Interview practice and answer evaluation belong in `engineering-interview-coach`.

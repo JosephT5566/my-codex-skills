@@ -28,3 +28,15 @@ python3 "$SKILL_DIR/scripts/export_resume.py" "$SOURCE" --format docx
 Check the exit status and the printed path. Verify that the new file opens in the requested format. For PDF, check page count, clipping, and page breaks when possible. Report any CSS fallback warning and the exact output path.
 
 On PDF failure, check stderr for the generated HTML path. The helper preserves an existing HTML file. If needed, export to a fresh HTML or DOCX path. Report the specific failure and any usable alternative. Never report a pre-existing PDF as a successful export.
+
+## Check ATS text extraction (optional)
+
+After PDF or DOCX export, run:
+
+```bash
+python3 "$SKILL_DIR/scripts/check_ats_text.py" "$EXPORTED_FILE" --source "$SOURCE"
+```
+
+Pass means the local check found the expected evidence. Compare Review items visually with the rendered pages. Not verified means evidence was unavailable, including source comparisons when you omit `--source`. PDF checks use Poppler's `pdftotext` and see only visible URLs. This check cannot predict a vendor ATS score.
+
+Review checks inspired by HireReady (MIT, https://github.com/Charliecl-Lau/HireReady).

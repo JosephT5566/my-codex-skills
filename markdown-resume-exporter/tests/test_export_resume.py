@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import check_ats_text as ats
 import export_resume as exporter
 
 
@@ -109,6 +110,78 @@ class ExportTests(unittest.TestCase):
                     self.assertIn("<strong>dashboards</strong>", output.read_text())
                 else:
                     self.assertIn("Built dashboards.", output.read_text())
+
+
+class AtsTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.source = Path(tmp.name) / "source.md"
+        self.source.write_text("# Example\n## Experience\n2020-2024 a@example.org [Work](https://example.org/2025)")
+        self.path = self.source.with_suffix(".docx")
+
+    def docx(self, lines, header=""):
+        def xml(items):
+            paragraphs = "".join(f"<w:p><w:r><w:t>{line}</w:t></w:r></w:p>" for line in items)
+            return f'<w:document xmlns:w="urn:word"><w:body>{paragraphs}</w:body></w:document>'
+
+        with zipfile.ZipFile(self.path, "w") as archive:
+            archive.writestr("word/document.xml", xml(lines))
+            archive.writestr("word/header1.xml", xml([header]))
+            archive.writestr("word/_rels/document.xml.rels",
+                             '<Relationships><Relationship Type="urn:word/hyperlink" '
+                             'Target="https://example.org/2025"/></Relationships>')
+
+    def check(self, expected):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(ats.main([str(self.path), "--source", str(self.source)]), expected)
+        return out.getvalue()
+
+    def test_docx_body_and_relationship(self):
+        self.docx(["Example", "Experience", "2020 - 2024 a@example.org Work"])
+        original = self.path.read_bytes()
+        self.assertEqual(self.check(0).count("Pass"), 6)
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_relative_source_links_are_internal(self):
+        self.source.write_text(self.source.read_text() + " See [signals](github-project-signals.md#x).")
+        self.docx(["Example", "Experience", "2020 - 2024 a@example.org Work"])
+        self.assertRegex(self.check(0), r"Links +Pass +1/1")
+
+    def test_heading_order(self):
+        self.docx(["Experience", "Example", "2020-2024 a@example.org"])
+        self.assertRegex(self.check(1), r"Heading order +Review +out of order")
+
+    def test_header_email_does_not_count_as_body(self):
+        self.docx(["Example", "Experience"], "a@example.org")
+        report = self.check(1)
+        for area in ("Header/footer", "Email", "Dates"):
+            self.assertRegex(report, area + " +Review")
+
+    @patch.object(shutil, "which", return_value=None)
+    def test_missing_pdftotext(self, which):
+        self.path = self.path.with_suffix(".pdf")
+        self.path.write_bytes(b"%PDF-1.7")
+        self.assertRegex(self.check(0), "Text +Not verified +pdftotext unavailable")
+
+    def test_pdf_repeated_contact_and_hidden_link(self):
+        page = "Example\nExperience\n2020-2024 a@example.org\f"
+        rows = ats.findings(self.source.read_text(), page * 2, None, ats.pdf_margins(page * 2))
+        self.assertEqual([status for status, _ in rows],
+                         ["Pass", "Pass", "Pass", "Review", "Review", "Pass"])
+
+    def test_empty_body_still_checks_header(self):
+        self.docx([], "Example")
+        report = self.check(1)
+        self.assertRegex(report, "Text +Not verified")
+        self.assertRegex(report, "Header/footer +Review")
+
+    def test_invalid_inputs(self):
+        self.check(2)
+        self.path.write_bytes(b"bad zip")
+        self.check(2)
+        self.path = self.source
+        self.check(2)
 
 
 if __name__ == "__main__":
