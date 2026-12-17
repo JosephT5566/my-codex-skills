@@ -48,6 +48,11 @@ Plan approved by Joseph on 2026-12-08. Everything below is planned work, not com
   #155 (per-user rate limit + embedding cache, `ai-ready` 2026-12-10) is the next planned piece, ahead of MCP
   layer 3 inbox write tools and layer 2 external access; MCP OAuth (layer 4) is a longer-term goal. #148,
   #62, #64, Langfuse, the eval set, and the FDE case study remain not done.
+  Status update 2026-12-17 (from `origin/main` @ `78a1552`): #155 closed 2026-12-15 (PRs #156/#157);
+  #158 MCP layer 3 pending proposals and in-app inbox merged (PRs #160-#163); #148 closed 2026-12-17
+  (PR #164, with adversarial tests AT-1..AT-8); #143 closed (PR #159). Production API promotion of these
+  merges is unverified. MCP layer 2 external access is specified in #165 (open, no `ai-ready`); layer 4 OAuth,
+  #149 eval set, #62, #64, Langfuse, and the FDE case study remain not done.
 - Priority 3: `expense-app` (planned): AI writes should only create pending actions that the user
   confirms in the UI. Add adversarial tests: a hidden delete instruction in receipt text, same-name
   expenses in two ledgers, and idempotency-key replay. This addresses the Q31 assessed-practice gap
@@ -181,8 +186,8 @@ exists. Personal-project traffic, latency, reliability, and operator reports rem
   and OIDC redirect sign-in (#139). Independently captured IAM/role evidence, restored-data reconciliation,
   full alert-delivery evidence, PWA Pages verification, and post-merge hosted verification remain
   incomplete or unverified. #147 is closed (in-app debug details, PRs #151/#152, merged 2026-12-08) and MCP
-  layer 1 is merged (PRs #153/#154, 2026-12-09, local read-only endpoint). Open #148, #155, #62, #64, MCP
-  layers 2-4, and Langfuse remain planned only.
+  layer 1 is merged (PRs #153/#154, 2026-12-09, local read-only endpoint). As of 2026-12-17, #148 and #155 are closed and MCP
+  layer 3 is merged; #62, #64, MCP layers 2 (#165) and 4, and Langfuse remain planned only.
 - AI projects support structured output, streaming, authorization, and failure-boundary discussion.
   Retrieval and model-quality claims remain bounded by their recorded evaluations. The personal
   `english-learning` project implements the read-only assistant (#70) and structured extraction (#72)
