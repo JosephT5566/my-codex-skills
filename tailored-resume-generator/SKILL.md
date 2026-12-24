@@ -46,7 +46,7 @@ Select one angle per application based on actual responsibilities. Use only supp
 
 1. Use concise Markdown by default. For a full resume, use conventional headings, plain bullets, reverse chronological experience, and relevant skills, education, and projects. Avoid tables, graphics, and contact details in headers or footers.
 2. Put the strongest relevant evidence first. Write bullets around action, method, and supported result. Use the employer's terminology only where it accurately describes the work. Omit unsupported tools, qualifications, certifications, and seniority.
-3. Trace each number, employer, date, technology, ownership verb, and outcome back to its source. Replace any unsupported detail with a narrower claim or remove it. Keep internal notes, verification questions, and private source paths outside the resume.
+3. Trace each number, employer, date, technology, ownership verb, and outcome back to its source. Replace any unsupported detail with a narrower claim or remove it. State completed, supported scope affirmatively, and omit defensive disclaimers or negative self-caveats (e.g., "not enterprise production ownership", "Hosted behavior remains unverified", "not a finished RAG tutor", "not exposed to external clients", "operator-reported"). Keep internal notes, verification questions, material gaps, and private source paths in a separate note outside the resume.
 4. Return the requested draft first. When useful, add a short separate note on material gaps or facts worth confirming. For multiple JDs, keep versions separate and facts consistent. Use `$jd-resume-fit-scorer` for requested scoring and `$markdown-resume-exporter` for requested file conversion.
 
 ## Example
