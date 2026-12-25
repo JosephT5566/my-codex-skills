@@ -458,6 +458,48 @@ These decisions support interview reasoning. The #134 design remains planned onl
 - **PR #135 scheduled expenses and navigation.** Joseph chose stale-while-revalidate, focus and route refresh, and a revision guard over dropping IndexedDB or changing the schema. This retains offline access without a migration. He chose vertically centered arrows on the card sides and grouped both frontend changes in one PR.
 - **#134 conversation capture (spec only).** Scheme A pairs the root span with a dedicated generation because Session Messages reads generation input/output only. A readable summary plus de-identified JSON would support session review and reuse of thumbs-down and draft-edit cases in #129. Joseph chose a single default-off global switch for personal use and deferred a per-user allowlist.
 
+## Expense-app opt-in Langfuse conversation I/O and Phase 3 eval-gate spec (reviewed 2026-12-25, master 9825229)
+
+**Evidence level** is merged personal-project implementation checked on GitHub on 2026-12-25 from PRs, issues, and workflow runs on `master`. This section covers the gap after the 2026-12-24 14:00 sync. It supersedes the 2026-12-24 planned status of #134 (now merged) and the raw-idea status of #129 (now a `[spec]` with `ai-ready`, still planned). All times below are Asia/Taipei.
+
+- PR #137 (15:13, 2026-12-24, `9825229`, closes #134, 9 files, +607/-11) adds opt-in conversation I/O logging to Langfuse.
+  - `LANGFUSE_LOG_IO` is off by default and activates only when `LANGFUSE_TRACING_ENABLED=true`, the Langfuse client initializes, and `LANGFUSE_LOG_IO` is strictly `"true"`. When off, exported spans are unchanged.
+  - Scheme A: after the response is sent, each authenticated `POST /semantic-entry` trace writes messages-format input/output to both the trace root span and a dedicated child generation `conversation-io` (no model name). Existing LLM generations (Gemini / router / system-one) stay metadata-only. `GET` status, feedback, and requests rejected before validation do not create `conversation-io`.
+  - Allowlist projection: input reconstructs up to 3 history turns; revise inserts a de-identified summary of the existing draft before the current user message; images appear only as `[images: N]`; commit records `[commit: N drafts]` plus draft summaries. Output is one assistant message combining a readable summary and de-identified structured JSON. Within one trace, payer and split-member emails map deterministically to `member_1`, `member_2`, and so on. Free text is scrubbed of URLs and storage paths (including percent-encoded and double-encoded forms), data/base64 image signatures, `Authorization` (any scheme), Bearer tokens, emails, UUIDs, and long tokens. Excluded: raw images/paths/base64, `resumeToken`, `Authorization`, raw UUIDs, history tool rows, and stack traces. Input and output are each capped at 16 KiB of serialized JSON, staying valid JSON and marked with `"…[truncated]"`; truncation preferentially keeps the current-turn user message. All capture and writes are wrapped in `suppress` (fail-open).
+  - The deploy workflow `.github/workflows/semantic-entry-deploy.yml` reads `vars.LANGFUSE_LOG_IO`, accepts only `''`, `'false'`, or `'true'`, and writes it to the runtime env only when tracing is enabled (unset writes `'false'`). `docs/semantic-entry-deployment.md` documents the default-off behavior and privacy boundary.
+  - Verification recorded in the PR body at `43e64a9`: backend pytest 3,605 passed (tracing-related tests 115 passed), `ruff check`, `ruff format --check`, `mypy` (28 files), prettier, and `git diff --check` passed. No frontend files changed. One independent review of `2290f6a` led to 4 fixes in `43e64a9` (percent-encoded storage paths/URLs in free text; non-Bearer `Authorization` schemes and shorter base64 image/PDF signatures; truncation preserving the current-turn user message for large revise inputs; ASCII-only email regex so adjacent Chinese text is not swallowed). The fixes were not re-reviewed. CI backend, build, and frontend passed.
+
+**Deployment (workflow runs checked 2026-12-25).** The manual "Deploy Semantic Entry to Cloud Run" workflow for `9825229` started 2026-12-24 at 15:16 and succeeded, with `LANGFUSE_TRACING_ENABLED=true` and `LANGFUSE_LOG_IO=true` in the run. Successful runs establish deployment only.
+
+**Owner observation (00:13, 2026-12-25).** The owner confirmed live Langfuse now shows conversation I/O ("already can see IO"). This is an owner observation, not a systematic check.
+
+**Planned only (open issues checked 2026-12-25).**
+
+- #129 (Phase 3, `[spec]` updated 2026-12-25, `ai-ready` label, status Todo, open, not implemented) would connect the existing text live eval to Langfuse Dataset and Experiments and add a manually triggered PR live eval gate. Scope: one-way sync of the 29 text cases in `evals/model-cases.json` to a Langfuse Dataset (repo stays source of truth), a Langfuse Experiment runner wrapping the existing deterministic `score_case`/`summarize` evaluators (no LLM-as-a-judge), and a `workflow_dispatch` workflow run from `master` with optional `pr_number` (empty runs the `master` baseline). The PR report compares against the latest `master` Langfuse Experiment and posts an advisory PR comment (score deltas, latency, estimated cost, Experiment link) without blocking merges. The existing key-free fixture CI stays unchanged. #120 (conversation export curation) stays separate. Before the first live run, the owner must create a dedicated GitHub environment with the Gemini and Langfuse secrets. Not implemented; no PR.
+- Plans for #117, #119, #120, #116, and #105 remain unchanged from 2026-12-17.
+
+**Unverified or outstanding.**
+
+- Multi-generation Session selection edge cases in Langfuse (upstream #19887 / #19941) have not been systematically checked.
+- Systematic privacy review of captured free text in production (scrubbing is best-effort; names in user text may remain) and production metrics (latency, cost, accuracy) are not verified.
+- Hosted request correlation, costs, score ingestion, and multi-device refresh limits from the 2026-12-24 section remain unverified.
+
+### Resume wording supported by this update
+
+- "Added an opt-in, default-off switch that records de-identified conversation input/output in Langfuse traces for the AI expense-entry service."
+
+Do not claim a completed eval loop, systematic privacy guarantees, measured improvements, or production reliability.
+
+### Decision summaries (trade-offs, recorded 2026-12-24 to 2026-12-25)
+
+These decisions support interview reasoning. #134 / PR #137 is implemented and deployed; #129 remains planned only.
+
+- **#134 / PR #137 conversation capture (implemented).** Scheme A pairs the root span with a dedicated `conversation-io` generation because Session Messages reads generation input/output only. Output combines a readable summary plus de-identified JSON. Joseph chose a single default-off global switch (`LANGFUSE_LOG_IO`) for personal use and deferred a per-user allowlist. Implemented by PR #137 and deployed with `LANGFUSE_LOG_IO=true`.
+- **#129 Phase 3 eval gate (owner decisions 2026-12-25, planned).**
+  - Trigger: chose manual `workflow_dispatch` from `master` (optional `pr_number`; empty runs the `master` baseline) over a `run-live-eval` PR label trigger, because it is safest for a public repo (avoids `pull_request_target` secret exposure) while controlling Gemini API cost.
+  - Baseline: chose comparing against the latest `master` Langfuse Experiment over re-running `master` in the same job (`runs=2`), keeping 29 x 3 = 87 calls within the 120-call hard cap and saving cost.
+  - Gate mode: chose an advisory PR comment first over hard-failing merges, to observe natural model variance before setting regression thresholds.
+  - Scope: 29 text `model-cases` one-way synced to a Langfuse Dataset plus deterministic `score_case`/`summarize` evaluators, no LLM-as-a-judge; #120 stays separate.
 ## Expense-app deterministic clarification for scheduled expenses (reviewed 2026-12-28, head 5ef9fd4)
 
 **Evidence level** is merged personal-project implementation recorded in the owner's private notes on 2026-12-27 (source notes dated 2026-12-27). It covers Issue #141 / PR #142 in `JosephT5566/expense-app` (`services/semantic-entry`), worked on 2026-12-26 to 2026-12-27 and merged with head `5ef9fd4`. Deployment status was not checked for this update.
