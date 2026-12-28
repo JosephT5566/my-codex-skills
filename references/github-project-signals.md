@@ -458,6 +458,43 @@ These decisions support interview reasoning. The #134 design remains planned onl
 - **PR #135 scheduled expenses and navigation.** Joseph chose stale-while-revalidate, focus and route refresh, and a revision guard over dropping IndexedDB or changing the schema. This retains offline access without a migration. He chose vertically centered arrows on the card sides and grouped both frontend changes in one PR.
 - **#134 conversation capture (spec only).** Scheme A pairs the root span with a dedicated generation because Session Messages reads generation input/output only. A readable summary plus de-identified JSON would support session review and reuse of thumbs-down and draft-edit cases in #129. Joseph chose a single default-off global switch for personal use and deferred a per-user allowlist.
 
+## Expense-app deterministic clarification for scheduled expenses (reviewed 2026-12-28, head 5ef9fd4)
+
+**Evidence level** is merged personal-project implementation recorded in the owner's private notes on 2026-12-27 (source notes dated 2026-12-27). It covers Issue #141 / PR #142 in `JosephT5566/expense-app` (`services/semantic-entry`), worked on 2026-12-26 to 2026-12-27 and merged with head `5ef9fd4`. Deployment status was not checked for this update.
+
+**Background.** After the scheduled-expense tool (`create_scheduled_expense`, Issue #36 / PR #139) went live, testing found two gaps. When scheduled parameters such as category or split members were missing, the scheduled `needs_input` branch returned an empty options list and only a model-written plain-text question, with no structured option buttons, and it could ask about several fields at once. On the second turn, the scheduled tool did not run `apply_answers` to fill in structured answers, and category matching accepted only an exact category ID, not a category name.
+
+**What changed (PR #142).**
+
+- Extended the shared backend LangGraph clarification layer (`clarification.py`, `clarification_result`) with a scheduled mode, instead of adding an LLM clarification function call or a separate scheduled clarification chain. Scheduled validation issues now go through the existing category, payer, split-member, split-method, and amount-basis button generators, plus scheduled fields (schedule kind, recurrence rule, recurrence weekday, recurrence month day, and a future start date).
+- Each turn asks only about the single highest-priority missing field.
+- Before scheduled-argument validation, `apply_answers` deterministically fills in the user's previous answer.
+- Category names are matched by unique exact comparison after trim, casefold, and Unicode NFC normalization. An ambiguous or unknown name returns category buttons instead of a guess.
+- Option IDs are produced by the backend, and button answers go through history trust validation to reject forged answers. The existing v3 API contract and frontend button UI are reused without frontend changes.
+
+**Edge cases fixed after independent review.**
+
+- Custom split amounts: choosing to specify each member's amount previously fell back silently to an equal split. It now returns a free-text follow-up asking for each member's amount and writes nothing until those amounts are provided.
+- Cross-turn context drift: if the model omitted or changed the payer or amount on the next turn, the history trust check, which recomputed the expected question text from that turn's extraction, could reject valid shared-intent or amount-basis button answers as invalid history. The check now restores the payer by matching context members and reads the amount back from the question text.
+- Recurrence conflicts: a trusted recurrence answer now overrides an incorrect non-empty schedule kind or rule from the model. Conflicting fields (for example one-time combined with a recurrence rule) lead to a question about the schedule kind or recurrence rule so the user can resolve the conflict.
+- Date boundaries: a recurring schedule may start today, while a one-time schedule must be strictly after today, both judged by the backend's Taiwan date.
+
+**Verification and limits.** Local pytest (3,770 passed), ruff, mypy, fixture eval (40 case IDs, 120 observations, 0 failures), and contract parity passed. The live Gemini multi-turn button-click flow has not been tested and remains unverified until after deployment. Merge and local checks do not establish deployment or hosted behavior.
+
+### Resume wording supported by this update
+
+- "Extended the shared backend deterministic clarification layer so scheduled-expense entry asks for one missing field per turn with backend-generated option buttons, deterministic answer fill-in, and history trust checks." Say merged; do not claim a verified live multi-turn model flow.
+
+### Decision summaries (trade-offs, recorded 2026-12-26 to 2026-12-27)
+
+- **Scheduled-expense clarification architecture.** Option A, adopted: extend the shared backend clarification layer. It adds no extra LLM turn, latency, or tokens; option IDs stay backend-controlled so they cannot be hallucinated; history trust checks can reject forged answers; the frontend reuses the existing v3 button UI; and a future merge of the two graphs (#119) can share it. The trade-off is that each new field or special interaction, such as custom per-member amounts, needs its own deterministic rules and cross-turn replay checks in the backend. Option B, not adopted: a new function call that lets the agent ask the question. The model could omit options, mix several questions in one turn, or fill in wrong IDs, and the backend would still have to recompute and override the options for safety, adding a round of latency and tokens while being less stable. Option C, not adopted: a separate clarification chain for scheduled expenses. It would split from the existing expense clarification logic and duplicate category, member, split, and amount-basis handling.
+- **General-purpose agents vs. closed-domain apps (design background, not measured product evidence).** Open-domain general-purpose agents usually have the model generate questions and option content while the platform renders structured cards, because their requests cannot be enumerated in advance. Even there, when database IDs, permissions, or writes are involved, option sources and pre-write validation tend to stay in the backend. In a vertical app such as JoPie, where categories, members, split methods, and recurrence are closed sets, a backend deterministic clarification layer is favored for cost, latency, stability, and safety. Model-generated options would fit only future open-ended suggestions that cannot be listed in advance, such as several budget-adjustment proposals.
+
+### Related side-project notes (2026-12-21 to 2026-12-23)
+
+- JoPie: completed an exploratory model-selection evaluation comparing models on Traditional Chinese expense entry, receipt recognition, latency, and cost. No model switch was applied.
+- english-learning: added and enabled the english-learning MCP server in the local Codex global configuration and completed its OAuth authorization. The connection setup is confirmed; live card lookup or card creation tool calls have not been verified.
+
 ## TravelSplit todos, editable expenses, and settlement (reviewed 2026-12-02)
 
 **Evidence level** is merged personal-project implementation, verified in GitHub on 2026-12-02. Frame this update primarily as frontend product improvement in TravelSplit; the companion `google-api-gcf` merges are supporting, not the main story.
