@@ -537,6 +537,63 @@ These decisions support interview reasoning. #134 / PR #137 is implemented and d
 - JoPie: completed an exploratory model-selection evaluation comparing models on Traditional Chinese expense entry, receipt recognition, latency, and cost. No model switch was applied.
 - english-learning: added and enabled the english-learning MCP server in the local Codex global configuration and completed its OAuth authorization. The connection setup is confirmed; live card lookup or card creation tool calls have not been verified.
 
+## 2027-01-01 JoPie（expense-app）每週專案紀錄
+
+本段編號均屬個人專案 `JosephT5566/expense-app`，與 english-learning 同號項目無關。以下合併紀錄取代先前 #129、#36、#120、#119、#99／#101 的規劃狀態。2026-12-25 10:03 至 2027-01-01 10:03（Asia/Taipei）主線共有 15 筆提交，各對應一個已合併 PR。
+
+### 已完成的實作證據
+
+- 12-26 #138（`7816c08`，#129）將評測案例單向同步至 Langfuse Dataset，新增手動觸發的 PR 即時評測，結果僅供參考，不阻擋合併。
+- 12-26 #139（`bb1d909`，#36）新增 AI 記帳排程工具，可建立單次未來支出與週期支出。
+- 12-26 #140（`d391c17`）工具宣告改用 `parametersJsonSchema`，修正 Gemini 的 `parameters` 不支援 `additionalProperties` 所致的 400 `INVALID_ARGUMENT`。
+- 12-27 #142（合併 `f2468b1`）見 [2026-12-28 排程支出追問與取捨](#expense-app-deterministic-clarification-for-scheduled-expenses-reviewed-2026-12-28-head-5ef9fd4)。
+- 12-28 #143（`285f8ad`）回饋分數改用寫入時間，避免固定時間 2026-01-01 讓 Traces 列表濾掉 `user_feedback`。
+- 12-29 #144（`bd9719c`，#120）私有回歸案例改由 Langfuse 網頁從 trace 加入並審核，只存於私有 Dataset，取代本機檔案。
+  `check` 僅驗證格式與隱私，不呼叫 Gemini 或寫入 Langfuse。`run --from-dataset` 只讀取 ACTIVE 項目，跳過不合格案例。
+- 12-29 #145（`52ac552`）即時評測透過 Workload Identity Federation，以專用服務帳戶從 Secret Manager 讀取 Gemini 金鑰，移除對主要 GitHub secrets 的依賴。
+- 12-30 #146（`5817852`，#119）將 `graph.py` 與 `graph_v3.py` 整併為一個入口主圖與五個子圖。
+- 12-30 #148（`9a7bd3e`，#101／#99）新增離線 `enrich` 評測案例，遇到多個星期資訊互相矛盾時追問日期。
+- 12-30 #147（`76dc68d`）移除 Approval 勾選框，僅以 `ai-ready` 標籤決定是否進入實作。
+- 12-30 #150（`c59676e`，#149）將根 trace 的輸出與中繼資料對齊 Dataset 項目的預期輸出與中繼資料。
+- 12-30 #151（`581061d`）評測程式支援讀取 Langfuse 攤平的 `evalContext.*`。
+- 12-31 #156（`7599427`，#154）新增供代理唯讀查詢的 JoPie MCP 服務與 OAuth 同意頁。
+- 12-31 #157（`799ac01`）部署時帶入並驗證 MCP 環境變數。
+- 01-01 01:03 #158（`742ec53`，#155 第一個 PR）新增 `expense_drafts` 資料表、RLS D1 與 MCP 草稿工具。`create_expense_draft` 限具有效 `client_id` 的 OAuth 憑證，以交易級諮詢鎖依使用者序列化寫入，檢查冪等重播與內容衝突。
+  `approve_expense_draft` 與 `reject_expense_draft` 限網頁工作階段，皆具冪等性。核准時以 `FOR UPDATE` 鎖列，可編輯其他欄位，但不能變更 personal／household 範圍，同一交易完成入帳、草稿更新與審核紀錄。拒絕時可填原因。
+
+### 部署與驗證／未驗證
+
+依 2027-01-01 檢查的 GitHub Actions 紀錄與負責人回報，以下分列部署流程結果與實測範圍。
+
+- #156／#157 於 12-31 部署，負責人確認可從 ChatGPT 使用 MCP。未登入時中途登入再返回同意頁的路徑僅檢查過程式碼，未實測。
+- #139／#142 後端部署流程分別於 12-26、12-27 成功，線上 Gemini 多輪互動未驗證。#146（`5817852`）12-30 Cloud Run 部署流程成功，後續部署也包含此變更，線上行為未驗證。
+- 其他成功的後端部署流程包括 12-26 `d391c17`、12-28 `285f8ad`、12-30 00:13 `52ac552`、12-30 `c59676e`、12-31 `799ac01`。
+- #158 後端 pytest 通過 4,157 項，ruff、mypy、本機 PostgreSQL 17 完整遷移鏈與 SQL 測試皆通過。01-01 01:03 試跑，01:15 遷移流程實際套用 `202612310001_mcp_expense_drafts.sql`，01:18 Cloud Run 部署流程（`742ec53`）成功。
+- #158 尚未驗證線上建立與審核草稿、MCP 憑證直接寫入遭拒、正式環境 RLS 與基準是否一致，以及多連線併發行為。
+- 本週無即時評測工作流程執行紀錄，先前也尚未實際觸發。
+
+### 規劃中
+
+- #155 的 PR #160 尚未合併，草稿收件夾與首頁通知鈴鐺仍在審查中。另待 #159 多連線併發測試與 #58 `expenses` RLS 稽核。
+- 累積私有題目後，先跑 `suite=public` 建立基準，再跑 `suite=private`。#152 評測提醒與 #153 聊天頁查詢工具呼叫均未實作。
+
+### Decision summaries (trade-offs)
+
+- **#149 採方案 A。** 根 trace 採評測輸出格式，中繼資料帶入 `referenceDate` 與假名化的 `evalContext`，讓根 span 加入 Dataset 後即可評測，省去另做匯出步驟，也保留 `conversation-io` 原格式。
+- **#151 相容攤平格式。** 為免手動維護巢狀中繼資料，優先讀取巢狀值，其次讀取攤平鍵，略過不完整或無效的攤平內容。
+- **#152 觸發方式（未實作）。** 負責人選擇在改動 AI 路徑的 PR 提醒手動執行，避免自動執行消耗費用與配額，保留執行時機的控制權。
+- **#154 驗證與部署。** 自架需自行維護驗證，TravelSplit 的 Cloudflare Worker 搭配 Google ID token cookie 不適用於 MCP OAuth。採 Supabase OAuth 2.1 Server、JoPie 內建同意頁與動態用戶端註冊（DCR），沿用現有 Cloud Run 服務的獨立路徑。DCR 有釣魚與垃圾註冊風險，只同意自己發起的授權。決定不等 #58，暫以 `updated_at` 近似判斷結算狀態。
+  - 用戶端經 Supabase 授權端點轉至 JoPie `/oauth/consent`，帶入 `authorization_id`。已登入者直接看到同意頁，未登入者經 Google 登入後保留該參數返回。同意後由 Supabase 將授權碼交回用戶端。
+  - MCP 服務驗證憑證、要求 `client_id` 並核對 JoPie 共用的 `allowed_emails` 白名單，資料庫 RLS 再查同一清單。查詢沿用前端可見性條件，前端登入方式不變。
+- **#155 草稿收件夾（2026-12-31 決定）。**
+  - 獨立建表並以單一交易、冪等的 RPC 核准。`scheduled_expenses` 僅擁有者可存取且確認流程跨交易，在 `expenses` 加旗標則需所有查詢排除草稿。輸入僅收結構化欄位，不呼叫 Gemini。
+  - 所有經使用者同意的用戶端都可建草稿。Supabase OAuth scope 無法限制資料庫存取，因此本案即納入 RLS D1，封堵 MCP 憑證經 Data API 取得網頁同等寫入權限的缺口。
+  - `expenses`、`scheduled_expenses`、`categories` 的 RESTRICTIVE 政策涵蓋 INSERT／UPDATE／DELETE，不影響 SELECT。`SECURITY DEFINER` 寫入函式也加上檢查。負責人要求的第二輪 #158 審查發現 `consume_semantic_entry_quota` 漏防與空值風險，補上配額函式防護，僅拒絕 `client_id` 為非空白字串的憑證，併發測試拆至 #159。
+  - 家庭草稿可由任一家人審核，個人草稿限建立者，審核時不得互換範圍。預設必填 `idempotencyKey`，每人每日 50 筆、待審上限 100 筆、30 天過期，提醒疑似重複並保留來源與審核紀錄。
+  - 介面規劃採方案 A，從「更多功能」進入獨立收件夾，另曾考慮首頁面板與 AI 記帳頁分頁。通知採方案 1，首頁頂端鈴鐺的下拉選單只連至收件夾，避免快速核准造成誤入帳。其他選項為日期列紅點搭配底部面板，或每頁鈴鐺搭配直接核准。
+- **#153 元件重用（未實作）。** 聊天頁查詢與 MCP 工具應共用 `expense_queries`、`query_tools` 與 `granted_permissions`。
+- **日期觀察（未修改）。** 只寫月日時會補當年，因此 2026-12-31 輸入「1/1」會解析為 2026-01-01（約一年前）。未來日期會被 `future_date` 檢查擋下。
+
 ## TravelSplit todos, editable expenses, and settlement (reviewed 2026-12-02)
 
 **Evidence level** is merged personal-project implementation, verified in GitHub on 2026-12-02. Frame this update primarily as frontend product improvement in TravelSplit; the companion `google-api-gcf` merges are supporting, not the main story.
