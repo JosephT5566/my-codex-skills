@@ -607,6 +607,33 @@ These decisions support interview reasoning. #134 / PR #137 is implemented and d
 
 **Unverified.** The frontend setup deploys to GitHub Pages. Deployment of these November-December changes and redeployment of the backend Cloud Function remain unconfirmed.
 
+## TravelSplit calculator dialog (reviewed 2027-01-01, main 53be509)
+
+**Evidence level** is merged personal-project frontend product improvement in `JosephT5566/TravelSplit`, verified against GitHub on 2027-01-01. The period covers 2026-12-25 10:15 to 2027-01-01 10:15 Asia/Taipei. All times below are Asia/Taipei.
+
+**Completed work.** [PR #99](https://github.com/JosephT5566/TravelSplit/pull/99), "feat(expenses): open the calculator in its own centered dialog (#98)", merged on 2026-12-29 at 15:44 and closed [issue #98](https://github.com/JosephT5566/TravelSplit/issues/98). The squash merge [`53be509`](https://github.com/JosephT5566/TravelSplit/commit/53be50979fc0079b38303cc61431b9265a2eb95b) combined `f3630bf` and `87af6b2` and was the only commit on `main` during the period.
+
+- In both add and edit expense forms, the existing "計算機" (calculator) text button under the currency options now opens a centered dialog over the expense dialog. This replaces the inline panel below the amount. Mobile and desktop share the same presentation. The change reuses the existing `radix-ui` Dialog component, adds no packages, and leaves calculation rules unchanged.
+- Each opening starts from the current total. Applying the result updates the total, clears the amount error, and refreshes the split preview. Cancel, Escape, or a backdrop click closes only the calculator, preserves the expense form, and returns focus to the calculator button.
+- Changed files were `components/ExpenseCalculator.tsx`, `docs/architecture.md`, `docs/product-context.md`, `tests/expense-calculator-dialog.test.mts` (new), and `tests/expense-calculator.test.mts`.
+
+**Verification and limits.**
+
+- The PR [Build Check](https://github.com/JosephT5566/TravelSplit/actions/runs/52475193488) passed. Both GitHub Pages deployments for `53be509` succeeded on 2026-12-29. The [push run](https://github.com/JosephT5566/TravelSplit/actions/runs/52475342348) completed at 15:45 and the [workflow_dispatch run](https://github.com/JosephT5566/TravelSplit/actions/runs/52475593382) at 15:47.
+- Before merge, `node --test tests/*.test.mts` passed 176 tests. `next build --webpack` succeeded with a mocked font and test environment variables. Using synthetic data, `agent-browser` checked add and edit at 390x844 and 1440x900 with 408 assertions passing.
+- One independent review found no blockers. In response to a P3 suggestion, `87af6b2` replaced a source-matching test with a jsdom interaction test that renders the nested dialogs. That fix received no further review.
+
+**Unverified.** The calculator was deployed, but the production flow remains unverified. The owner's only post-merge comment was "merged". Checks did not cover real HTTPS login and GCF data flow, physical phones, other browsers, screen readers, or the standard `npm run build`.
+
+**Decision summaries (trade-offs).**
+
+Both decisions were recorded on 2026-12-29. The owner gave no reason for either choice. The rationale below comes from the issue spec drafted for #98.
+
+- **Calculator presentation.** The owner asked to move the inline calculator below the amount into a separate dialog in the add expense form. Given a centered dialog or a bottom sheet, the owner chose the centered dialog ("I prefer 置中的 dialog"). The spec cited reuse of the existing Dialog, a consistent mobile and desktop presentation, and a separate focus scope for calculator interaction.
+- **Trigger.** The owner chose to keep the "計算機" text button under the currency options over an icon button next to the amount. The spec cited keeping the calculator easy to find, preserving the amount field width, and limiting the UI change to the calculator component.
+
+**Backend status.** `JosephT5566/google-api-gcf` had no merged PRs or commits on `main` during the period. Backend redeployment status was not checked.
+
 ## Project Leverage Plan
 
 Joseph can use Gemini/Codex to polish side projects into stronger application assets. When ranking a role, consider whether one targeted project improvement could make the application materially stronger within 1-2 days.
