@@ -762,3 +762,32 @@ answer, not proof of capability.
   refinements remain design-only. This is assessed practice only. Next
   practice: write the connection-budget check for release.sh and define two
   alert policies.
+- 2026-12-28 to 2027-01-01, weekly summary of daily concept cards and quick
+  checks (AI/LLM evaluation, cloud deployment, AI infra, RAG). 12-28,
+  verification of AI-generated changes: correctly chose B, combining a
+  deterministic CI gate with LLM evaluation on a fixed dataset; asked for a
+  plain-language explanation. 12-29, expand-and-contract schema migration on
+  Cloud Run: correctly identified that rolling back after a direct column rename
+  fails because the original column is gone; the coach added that old revisions
+  also fail during cutover, and explained adding a new column, dual writes,
+  backfill, switching reads, and removing the old column in a later deployment.
+  12-30, LLM gateway retries: correctly chose B (one layer of retries with
+  backoff and a total deadline, then schema-validated fallback), noting retry
+  count limits and strategy, and added human-in-the-loop; the coach added the
+  worst-case 4x4x4=64 retry amplification across three layers and placed manual
+  review last. 12-31, hybrid search: asked about RRF and cosine thresholds and
+  suggested using an LLM to rerank candidates; after explanation, correctly
+  answered that raising the cosine threshold only filters out the lower-ranked
+  exact match, and proposed adding BM25 with RRF; the coach added reranking and
+  recall@k evaluation. Read only: 12-30 INP attribution (before switching to
+  AI-focused cards) and 2027-01-01 LLM-as-a-judge calibration; optional quick
+  checks were skipped, which is normal and not a failure. Gaps: consider both
+  cutover and rollback compatibility for schema changes; the relationship
+  between cosine filtering and RRF needed explanation. Personal-project
+  evidence, separate from professional experience: expense-app has optional,
+  default-off Cloudflare AI Gateway routing for text entry (PR #107) and one
+  bounded model retry after deterministic validation failures (PR #109); neither
+  is a cross-provider fallback gateway. These are concept and quick-check
+  assessments only, not proof of implementation. Next practice: evaluate
+  retrieval and generation changes against the existing expense-app eval dataset
+  and calibrate LLM-as-a-judge scoring.
